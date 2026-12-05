@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>圓錐曲線 3D 摺紙動態教學模擬器（課堂投影版）</title>
+  <title>圓錐曲線 3D 摺紙動態教學模擬器（拋物線・橢圓・雙曲線）</title>
   <style>
     :root[data-theme="light"] {
       --bg: #eef2f7;
@@ -14,6 +14,10 @@
       --muted: #64748b;
       --primary: #2563eb;
       --primary-fg: #ffffff;
+      --step-bg: #eff6ff;
+      --step-border: #bfdbfe;
+      --why-bg: #ecfdf5;
+      --why-border: #a7f3d0;
     }
     :root[data-theme="dark"] {
       --bg: #0b1120;
@@ -24,6 +28,10 @@
       --muted: #94a3b8;
       --primary: #3b82f6;
       --primary-fg: #ffffff;
+      --step-bg: #172554;
+      --step-border: #1e40af;
+      --why-bg: #064e3b;
+      --why-border: #047857;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -39,55 +47,109 @@
     input[type="range"] { width: 100%; cursor: pointer; accent-color: var(--primary); }
     input[type="checkbox"] { cursor: pointer; accent-color: var(--primary); width: 16px; height: 16px; }
 
-    .app { max-width: 1420px; margin: 0 auto; padding: 12px 16px 20px; display: flex; flex-direction: column; gap: 10px; }
+    .app { max-width: 1440px; margin: 0 auto; padding: 12px 16px 20px; display: flex; flex-direction: column; gap: 10px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
 
-    .header { padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .header { padding: 11px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-icon {
       width: 38px; height: 38px; border-radius: 11px;
       background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff;
       display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; flex-shrink: 0;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
     }
     .title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .title-row h1 { font-size: 18px; font-weight: 800; }
     .badge { font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 999px; background: var(--primary); color: var(--primary-fg); }
-    .badge-3d { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: linear-gradient(135deg, #0ea5e9, #6366f1); color: #fff; }
+    .badge-phase { font-size: 11.5px; font-weight: 800; padding: 2px 9px; border-radius: 999px; }
+    .badge-phase.fold { background: #fef3c7; color: #b45309; }
+    .badge-phase.why { background: #d1fae5; color: #047857; }
     .subtitle { font-size: 12px; color: var(--muted); }
 
-    .header-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .seg-switch { display: inline-flex; padding: 3px; border-radius: 10px; border: 1px solid var(--border); background: var(--content); gap: 2px; }
-    .seg-btn { padding: 5px 11px; border-radius: 7px; border: none; font-size: 12px; font-weight: 700; background: transparent; color: var(--fg); }
-    .seg-btn.active { background: var(--primary); color: var(--primary-fg); }
-
-    .stage-bar {
-      padding: 8px 14px; display: flex; align-items: center; gap: 6px; overflow-x: auto; white-space: nowrap;
-    }
-    .stage-btn, .tool-btn {
+    .header-right { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .tool-btn {
       padding: 6px 11px; border-radius: 8px; font-size: 13px; font-weight: 600;
       border: 1px solid var(--border); background: var(--content); color: var(--fg);
       transition: opacity 0.15s;
     }
-    .stage-btn:hover, .tool-btn:hover { opacity: 0.88; }
-    .stage-btn.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .tool-btn:hover { opacity: 0.88; }
+
+    /* 6-Stage Pedagogical Stepper Bar */
+    .stepper-bar {
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      overflow-x: auto;
+    }
+    .stepper-track {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .curve-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 5px;
+      border-radius: 10px;
+      background: var(--content);
+      border: 1px solid var(--border);
+    }
+    .curve-tag {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      color: var(--muted);
+    }
+    .stage-btn {
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--fg);
+      transition: all 0.15s;
+    }
+    .stage-btn:hover { background: var(--card); border-color: var(--border); }
+    .stage-btn.active-fold {
+      background: #2563eb; color: #ffffff; border-color: #2563eb;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28);
+    }
+    .stage-btn.active-why {
+      background: #059669; color: #ffffff; border-color: #059669;
+      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.28);
+    }
+    .step-arrow { color: var(--muted); font-size: 12px; font-weight: 700; user-select: none; }
+
+    .nav-pair { display: inline-flex; gap: 5px; flex-shrink: 0; }
+    .nav-btn {
+      padding: 5px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 700;
+      border: 1px solid var(--border); background: var(--content); color: var(--fg);
+    }
+    .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .nav-btn.next { background: var(--primary); color: #fff; border-color: var(--primary); }
 
     .main-grid { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: start; }
-    @media (min-width: 1024px) { .main-grid { grid-template-columns: minmax(0, 1fr) 384px; } }
+    @media (min-width: 1024px) { .main-grid { grid-template-columns: minmax(0, 1fr) 390px; } }
 
     .canvas-card { overflow: hidden; display: flex; flex-direction: column; }
     .stage-banner {
       padding: 10px 16px; background: var(--content); border-bottom: 1px solid var(--border);
-      font-size: 13px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 13.5px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
     }
-    .stage-banner .hint { font-weight: 600; }
-    .stage-banner .meta { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); }
+    .stage-banner .hint { font-weight: 700; }
+    .stage-banner .meta { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--muted); }
 
-    .canvas-wrap { position: relative; width: 100%; aspect-ratio: 16 / 11; min-height: 380px; max-height: 75vh; }
+    .canvas-wrap { position: relative; width: 100%; aspect-ratio: 16 / 11; min-height: 390px; max-height: 75vh; }
     .legend {
       pointer-events: none; position: absolute; left: 12px; bottom: 12px;
       display: flex; flex-wrap: wrap; gap: 12px; padding: 6px 12px; border-radius: 10px;
-      background: var(--card); opacity: 0.92; border: 1px solid var(--border); font-size: 12px; font-weight: 500;
+      background: var(--card); opacity: 0.92; border: 1px solid var(--border); font-size: 12px; font-weight: 600;
     }
     .cam-pills {
       position: absolute; right: 12px; top: 12px;
@@ -105,11 +167,81 @@
     .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 
     .sidebar { display: flex; flex-direction: column; gap: 10px; }
-    .panel { padding: 13px 15px; display: flex; flex-direction: column; gap: 10px; }
-    .panel-head { display: flex; justify-content: space-between; align-items: center; }
-    .panel-head h2 { font-size: 15px; font-weight: 800; }
+    .panel { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .panel-head h2 { font-size: 15.5px; font-weight: 800; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
     .muted { color: var(--muted); font-size: 12px; }
+
+    /* Pure-Folding Guide Card */
+    .fold-guide-card {
+      background: var(--step-bg);
+      border: 1.5px solid var(--step-border);
+    }
+    .guide-steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13.5px;
+    }
+    .guide-steps li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      line-height: 1.5;
+    }
+    .step-num {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: #2563eb; color: #fff;
+      font-size: 12px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0; margin-top: 1px;
+    }
+    .reveal-cta {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #059669, #047857);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+      transition: opacity 0.15s;
+    }
+    .reveal-cta:hover { opacity: 0.92; }
+
+    /* Why / Proof Card */
+    .why-card {
+      border: 1.5px solid var(--why-border);
+    }
+    .why-steps {
+      background: var(--why-bg);
+      border: 1px solid var(--why-border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .next-curve-cta {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .next-curve-cta:hover { opacity: 0.92; }
 
     .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
     .stat-box { background: var(--content); border: 1px solid var(--border); border-radius: 10px; padding: 7px 6px; }
@@ -140,83 +272,116 @@
       padding: 6px 8px; border-radius: 8px; font-size: 12px; font-weight: 600;
       border: 1px solid var(--border); background: var(--content); color: var(--fg);
     }
-    .preset-btn.span2 { grid-column: span 2; }
     .preset-btn:hover { opacity: 0.88; }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <div class="app">
+    <!-- Top Header -->
     <header class="card header">
       <div class="brand">
         <div class="brand-icon">摺</div>
         <div>
           <div class="title-row">
-            <h1>圓錐曲線 3D 摺紙動態教學模擬器</h1>
-            <span id="modeBadge" class="badge">橢圓模式</span>
-            <span class="badge-3d">3D 曲面透視</span>
+            <h1>圓錐曲線 3D 摺紙教學模擬器</h1>
+            <span id="modeBadge" class="badge">單元一：拋物線</span>
+            <span id="phaseBadge" class="badge-phase fold">✋ 純操作：怎麼摺</span>
           </div>
-          <div class="subtitle">真實紙張弧面翻摺・動態光影與投影・橢圓／拋物線／雙曲線・光學反射示範</div>
+          <div class="subtitle">教學順序：拋物線（摺→原理）➜ 橢圓（摺→原理）➜ 雙曲線（摺→原理）</div>
         </div>
       </div>
 
       <div class="header-right">
-        <div class="seg-switch">
-          <button id="btnModeCircle" class="seg-btn active">⭕ 圓形底紙（橢圓／雙曲線）</button>
-          <button id="btnModeParabola" class="seg-btn">📐 直線底邊（拋物線）</button>
-        </div>
+        <a href="./index.html" class="tool-btn" style="text-decoration:none">🏠 回首頁</a>
+        <a href="./worksheet.html" class="tool-btn" style="text-decoration:none">🖨️ 學習單</a>
         <button id="btnTheme" class="tool-btn">🌙 暗色投影</button>
         <button id="btnFullscreen" class="tool-btn">⛶ 全螢幕</button>
       </div>
     </header>
 
-    <div class="card stage-bar">
-      <span class="muted" style="font-weight:700;margin-right:4px">課堂步驟：</span>
-      <button data-stage="1" class="stage-btn">① 體驗 3D 翻摺</button>
-      <button data-stage="2" class="stage-btn">② 觀察包絡</button>
-      <button data-stage="3" class="stage-btn">③ 幾何證明</button>
-      <button data-stage="4" class="stage-btn">④ 光學反射</button>
-      <button data-stage="5" class="stage-btn">⑤ 切線驗證</button>
-      <button data-stage="6" class="stage-btn">⑥ 延伸雙曲線</button>
-      <button data-stage="7" class="stage-btn">⑦ 對照拋物線</button>
-    </div>
+    <!-- 6-Step Guided Teaching Stepper -->
+    <nav class="card stepper-bar" aria-label="六階段教學進度">
+      <div class="stepper-track">
+        <!-- Unit 1: Parabola -->
+        <div class="curve-group">
+          <span class="curve-tag">① 拋物線</span>
+          <button data-stage="1" class="stage-btn">✋ 怎麼摺</button>
+          <button data-stage="2" class="stage-btn">💡 為什麼</button>
+        </div>
+        <span class="step-arrow">➜</span>
+        <!-- Unit 2: Ellipse -->
+        <div class="curve-group">
+          <span class="curve-tag">② 橢圓</span>
+          <button data-stage="3" class="stage-btn">✋ 怎麼摺</button>
+          <button data-stage="4" class="stage-btn">💡 為什麼</button>
+        </div>
+        <span class="step-arrow">➜</span>
+        <!-- Unit 3: Hyperbola -->
+        <div class="curve-group">
+          <span class="curve-tag">③ 雙曲線</span>
+          <button data-stage="5" class="stage-btn">✋ 怎麼摺</button>
+          <button data-stage="6" class="stage-btn">💡 為什麼</button>
+        </div>
+      </div>
 
+      <div class="nav-pair">
+        <button id="btnPrevStage" class="nav-btn">← 上一步</button>
+        <button id="btnNextStage" class="nav-btn next">下一步 ➜</button>
+      </div>
+    </nav>
+
+    <!-- Main Content Grid -->
     <div class="main-grid">
+      <!-- Left: 3D Interactive Canvas -->
       <section class="card canvas-card">
         <div class="stage-banner">
-          <span id="stageHint" class="hint">拖曳點 P 與點 F 探索 3D 摺痕與幾何性質。</span>
-          <span id="scaleMeta" class="meta">大圓半徑 r = 10.00 cm</span>
+          <span id="stageHint" class="hint">先動手摺出拋物線：把紙張底邊的點 P 往上摺，讓 P 剛好疊到紅點 F 上！</span>
+          <span id="scaleMeta" class="meta">基準直線 L（紙張底邊）</span>
         </div>
         <div id="canvasWrap" class="canvas-wrap">
           <canvas id="canvas"></canvas>
 
-          <!-- Quick 3D Camera Angle Switcher -->
-          <div class="cam-pills" title="快速切換 3D 俯視與斜視角">
+          <!-- 3D Camera Quick Switcher -->
+          <div class="cam-pills" title="切換 3D 俯視與立體斜視角">
             <button data-tilt="0" class="cam-btn">正俯視 0°</button>
-            <button data-tilt="26" class="cam-btn active">3D 桌視 26°</button>
+            <button data-tilt="28" class="cam-btn active">3D 桌視 28°</button>
             <button data-tilt="42" class="cam-btn">立體斜視 42°</button>
           </div>
 
           <div class="legend">
-            <span id="legO" class="legend-item"><span class="dot" style="background:#64748b"></span>圓心 O</span>
-            <span class="legend-item"><span class="dot" style="background:#ef4444"></span>焦點 F（可拖曳）</span>
-            <span class="legend-item"><span class="dot" style="background:#2563eb"></span>基準點 P（可拖曳）</span>
-            <span class="legend-item"><span class="dot" style="background:#10b981"></span>切點 Q</span>
+            <span id="legO" class="legend-item hidden"><span class="dot" style="background:#64748b"></span>圓心 O</span>
+            <span class="legend-item"><span class="dot" style="background:#ef4444"></span>定點 F（可拖曳）</span>
+            <span class="legend-item"><span class="dot" style="background:#2563eb"></span>摺紙點 P（可拖曳）</span>
+            <span id="legQ" class="legend-item hidden"><span class="dot" style="background:#10b981"></span>切點 Q</span>
           </div>
         </div>
       </section>
 
+      <!-- Right Sidebar -->
       <aside class="sidebar">
-        <!-- Math Panel -->
-        <div class="card panel">
+        <!-- PANEL A (Shown ONLY in Pure-Folding Stages 1, 3, 5): Zero Proof Spoilers! -->
+        <div id="foldGuidePanel" class="card panel fold-guide-card">
           <div class="panel-head">
-            <h2>即時幾何數據與證明</h2>
-            <span id="conicFormulaTag" class="mono muted">QO + QF = r</span>
+            <h2 id="guideTitle">✋ 步驟一：怎麼摺出拋物線？</h2>
+            <span class="badge-phase fold">純操作階段</span>
           </div>
+          <ol id="guideStepsList" class="guide-steps"></ol>
+          <button id="btnRevealWhy" class="reveal-cta">摺好了！揭曉「為什麼是拋物線？」 ➜</button>
+        </div>
+
+        <!-- PANEL B (Shown ONLY in Explain-Why Stages 2, 4, 6): Proof + Live Data -->
+        <div id="whyPanel" class="card panel why-card hidden">
+          <div class="panel-head">
+            <h2 id="whyTitle">💡 為什麼摺出來的是拋物線？</h2>
+            <span id="conicFormulaTag" class="mono muted">QF = QP</span>
+          </div>
+
+          <div id="whyStepsBox" class="why-steps"></div>
 
           <div class="stat-grid">
             <div class="stat-box">
-              <div id="lblStat1" class="muted">QO（藍）</div>
+              <div id="lblStat1" class="muted">焦準距 2c</div>
               <div id="valStat1" class="stat-val mono" style="color:#3b82f6">0.00</div>
             </div>
             <div class="stat-box">
@@ -230,8 +395,8 @@
           </div>
 
           <div class="eq-box">
-            <div class="muted">因為摺痕是 PF 的中垂線，故 <strong>QP = QF</strong>：</div>
-            <div id="invariantEq" class="eq-main mono">QO + QF = QO + QP = 10.00 cm = r</div>
+            <div class="muted">即時驗證（拖曳藍點 P，觀察數值變化）：</div>
+            <div id="invariantEq" class="eq-main mono">QF = QP = 0.00 cm</div>
           </div>
 
           <div id="opticsBox" class="eq-box hidden">
@@ -251,67 +416,67 @@
           </div>
 
           <div class="metrics-row">
-            <div><span id="mLbl1" class="muted">2a = </span><strong id="val2a" class="mono">10.00</strong></div>
-            <div><span id="mLbl2" class="muted">2c = </span><strong id="val2c" class="mono">6.50</strong></div>
-            <div><span id="mLbl3" class="muted">離心率 e = </span><strong id="valEcc" class="mono">0.65</strong></div>
+            <div><span id="mLbl1" class="muted">焦距 c = </span><strong id="val2a" class="mono">0.00</strong></div>
+            <div><span id="mLbl2" class="muted">正焦弦 = </span><strong id="val2c" class="mono">0.00</strong></div>
+            <div><span id="mLbl3" class="muted">離心率 e = </span><strong id="valEcc" class="mono">1.00</strong></div>
           </div>
+
+          <button id="btnNextUnit" class="next-curve-cta">進入下一單元：怎麼摺出橢圓？ ➜</button>
         </div>
 
-        <!-- 3D Fold Controls -->
+        <!-- 3D Folding Controls (Always Available) -->
         <div class="card panel">
           <div class="panel-head">
-            <h2>3D 摺紙動作與視角控制</h2>
-            <span id="creaseCountBadge" class="mono muted" style="padding:2px 8px;border:1px solid var(--border);border-radius:6px;background:var(--content)">已摺 24 條</span>
+            <h2>3D 摺紙操作控制</h2>
+            <span id="creaseCountBadge" class="mono muted" style="padding:2px 8px;border:1px solid var(--border);border-radius:6px;background:var(--content)">已摺 1 條</span>
           </div>
 
           <div class="btn-grid">
             <button id="btnAutoPlay" class="btn btn-primary">▶ 自動連續摺紙</button>
-            <button id="btnFoldOnce" class="btn">📄 模擬 3D 翻摺</button>
-            <button id="btnAddCrease" class="btn">＋ 留下目前摺痕</button>
-            <button id="btnClear" class="btn">↺ 清空全部摺痕</button>
+            <button id="btnFoldOnce" class="btn">📄 示範摺這一次</button>
+            <button id="btnAddCrease" class="btn">＋ 摺下並留摺痕</button>
+            <button id="btnClear" class="btn">↺ 清空摺痕重來</button>
           </div>
 
           <div class="slider-group">
             <div>
-              <div class="slider-row-head"><label for="sliderFold" class="muted">手動拉動 3D 翻摺進度（體驗立體曲度）</label><span id="lblFold" class="mono">0%（攤平）</span></div>
+              <div class="slider-row-head"><label for="sliderFold" class="muted">手動慢動作翻摺（觀察 3D 紙面）</label><span id="lblFold" class="mono">0%（攤平）</span></div>
               <input id="sliderFold" type="range" min="0" max="100" step="1" value="0" />
             </div>
             <div>
-              <div class="slider-row-head"><label for="sliderTilt" class="muted">3D 桌面視角傾角</label><span id="lblTilt" class="mono">26°</span></div>
-              <input id="sliderTilt" type="range" min="0" max="48" step="1" value="26" />
+              <div class="slider-row-head"><label for="sliderCreases" class="muted">已摺摺痕數量</label><span id="lblCreases" class="mono">1 條</span></div>
+              <input id="sliderCreases" type="range" min="0" max="60" step="1" value="1" />
             </div>
             <div>
-              <div class="slider-row-head"><label for="sliderCreases" class="muted">均勻摺痕數量</label><span id="lblCreases" class="mono">24 條</span></div>
-              <input id="sliderCreases" type="range" min="0" max="72" step="1" value="24" />
+              <div class="slider-row-head"><label id="lblPosTitle" for="sliderPos" class="muted">底邊點 P 水平位置</label><span id="lblPos" class="mono">6.8 cm</span></div>
+              <input id="sliderPos" type="range" min="-145" max="145" step="1" value="68" />
             </div>
             <div>
-              <div class="slider-row-head"><label id="lblPosTitle" for="sliderPos" class="muted">圓周點 P 角度</label><span id="lblPos" class="mono">55°</span></div>
-              <input id="sliderPos" type="range" min="0" max="360" step="1" value="55" />
+              <div class="slider-row-head"><label for="sliderTilt" class="muted">3D 桌面視角傾角</label><span id="lblTilt" class="mono">28°</span></div>
+              <input id="sliderTilt" type="range" min="0" max="48" step="1" value="28" />
             </div>
           </div>
         </div>
 
-        <!-- Layer Toggles & Presets -->
-        <div class="card panel">
-          <div class="panel-head"><h2>教學圖層與光學示範</h2></div>
-
+        <!-- Extended Layers (Only shown in "Why" Explain Stages so Pure-Folding stays distraction-free!) -->
+        <div id="layersPanel" class="card panel hidden">
+          <div class="panel-head"><h2>原理進階圖層（課堂補充）</h2></div>
           <div class="chk-list">
             <label class="chk-item"><input id="chkCreases" type="checkbox" checked /><span>顯示所有摺痕（包絡線）</span></label>
-            <label class="chk-item"><input id="chkProof" type="checkbox" checked /><span>顯示幾何證明輔助線（中垂線與等長線段）</span></label>
-            <label class="chk-item"><input id="chkCurve" type="checkbox" checked /><span>顯示精準理論曲線（對照包絡）</span></label>
-            <label class="chk-item" style="color:#d97706;font-weight:700"><input id="chkOptics" type="checkbox" /><span>✦ 顯示光學反射光線與反射角（含動態光束）</span></label>
-            <label id="wrapOpticsFan" class="chk-item chk-sub hidden"><input id="chkOpticsFan" type="checkbox" checked /><span>同步顯示多條光束匯聚／平行射出效果</span></label>
+            <label class="chk-item"><input id="chkProof" type="checkbox" checked /><span>顯示中垂線與等長證明線段</span></label>
+            <label class="chk-item"><input id="chkCurve" type="checkbox" checked /><span>顯示精準紅色理論曲線</span></label>
+            <label class="chk-item" style="color:#d97706;font-weight:700"><input id="chkOptics" type="checkbox" /><span>✦ 顯示光學反射光線與反射角</span></label>
+            <label id="wrapOpticsFan" class="chk-item chk-sub hidden"><input id="chkOpticsFan" type="checkbox" checked /><span>同步顯示多道光束匯聚／平行效果</span></label>
             <label class="chk-item"><input id="chkQPrime" type="checkbox" /><span>顯示切線驗證點 Q'（三角不等式）</span></label>
           </div>
 
-          <div style="padding-top:8px;border-top:1px solid var(--border)">
-            <div class="muted" style="margin-bottom:6px">快速設定焦點 F：</div>
+          <div id="ellipseShapePresets" class="hidden" style="padding-top:8px;border-top:1px solid var(--border)">
+            <div class="muted" style="margin-bottom:6px">比較橢圓胖瘦（改變焦點 F 位置）：</div>
             <div class="preset-grid">
               <button data-preset="standard" class="preset-btn">標準橢圓 (e=0.65)</button>
               <button data-preset="flat" class="preset-btn">扁長橢圓 (e=0.88)</button>
-              <button data-preset="circle" class="preset-btn">特例 F=O (圓形)</button>
-              <button data-preset="hyperbola" class="preset-btn">圓外 F (雙曲線)</button>
-              <button data-preset="parabola" class="preset-btn span2">📐 切換至拋物線模式（準線摺紙）</button>
+              <button data-preset="round" class="preset-btn">偏圓橢圓 (e=0.35)</button>
+              <button data-preset="circle" class="preset-btn">特例 F=O（圓形）</button>
             </div>
           </div>
         </div>
@@ -326,11 +491,25 @@
       const ctx = canvas.getContext('2d');
 
       const modeBadge = document.getElementById('modeBadge');
+      const phaseBadge = document.getElementById('phaseBadge');
       const stageHint = document.getElementById('stageHint');
       const scaleMeta = document.getElementById('scaleMeta');
       const legO = document.getElementById('legO');
-      const conicFormulaTag = document.getElementById('conicFormulaTag');
+      const legQ = document.getElementById('legQ');
 
+      const foldGuidePanel = document.getElementById('foldGuidePanel');
+      const guideTitle = document.getElementById('guideTitle');
+      const guideStepsList = document.getElementById('guideStepsList');
+      const btnRevealWhy = document.getElementById('btnRevealWhy');
+
+      const whyPanel = document.getElementById('whyPanel');
+      const whyTitle = document.getElementById('whyTitle');
+      const whyStepsBox = document.getElementById('whyStepsBox');
+      const btnNextUnit = document.getElementById('btnNextUnit');
+      const layersPanel = document.getElementById('layersPanel');
+      const ellipseShapePresets = document.getElementById('ellipseShapePresets');
+
+      const conicFormulaTag = document.getElementById('conicFormulaTag');
       const lblStat1 = document.getElementById('lblStat1');
       const lblStat2 = document.getElementById('lblStat2');
       const lblStat3 = document.getElementById('lblStat3');
@@ -353,8 +532,8 @@
       const valEcc = document.getElementById('valEcc');
       const creaseCountBadge = document.getElementById('creaseCountBadge');
 
-      const btnModeCircle = document.getElementById('btnModeCircle');
-      const btnModeParabola = document.getElementById('btnModeParabola');
+      const btnPrevStage = document.getElementById('btnPrevStage');
+      const btnNextStage = document.getElementById('btnNextStage');
       const btnAutoPlay = document.getElementById('btnAutoPlay');
       const btnFoldOnce = document.getElementById('btnFoldOnce');
       const btnAddCrease = document.getElementById('btnAddCrease');
@@ -385,7 +564,6 @@
       const PARABOLA_X_MAX = 1.45;
       const CAM_DIST = 5.4;
 
-      // Overhead-left directional spotlight (normalized)
       const LIGHT = (function () {
         const lx = -0.34, ly = 0.44, lz = 0.83;
         const l = Math.hypot(lx, ly, lz);
@@ -393,24 +571,25 @@
       })();
 
       const state = {
-        mode: 'circle',
-        fx: 0.65, fy: 0.0, thetaP: 55 * Math.PI / 180,
+        stage: 1, // 1..6
+        isWhyStage: false,
+        mode: 'parabola', // 'parabola' | 'circle'
+        fx: 0.65, fy: 0.0, thetaP: 45 * Math.PI / 180,
         pfx: 0.0, pfy: -0.05, px: 0.68,
         foldProgress: 0,
-        tiltDeg: 26,
+        tiltDeg: 32,
         creases: [],
-        showCreases: true, showProof: true, showCurve: true,
+        showCreases: true, showProof: false, showCurve: false,
         showOptics: false, showOpticsFan: true, showQPrime: false,
         qPrimeOffset: 0.42,
         dragging: null, autoPlaying: false, autoTimer: null, foldAnimId: null,
         opticsPhase: 0, opticsRafId: null,
-        creaseFlash: 0, // brief highlight flash when crease presses flat
       };
 
       let viewW = 720, viewH = 500, dpr = 1;
       let cx = 360, cy = 250, Rpx = 180;
 
-      // ==================== 3D PERSPECTIVE CAMERA ====================
+      // ==================== 3D CAMERA & CURVED PAPER ENGINE ====================
       function getTiltTrig() {
         const b = state.tiltDeg * Math.PI / 180;
         return { sinB: Math.sin(b), cosB: Math.cos(b) };
@@ -421,21 +600,13 @@
         const xc = x;
         const yc = y * cosB + z * sinB;
         const zc = -y * sinB + z * cosB;
-        const denom = Math.max(0.45, CAM_DIST - zc);
-        const sc = CAM_DIST / denom;
-        return {
-          x: cx + xc * sc * Rpx,
-          y: cy - yc * sc * Rpx,
-          zc,
-          sc,
-        };
+        const sc = CAM_DIST / Math.max(0.45, CAM_DIST - zc);
+        return { x: cx + xc * sc * Rpx, y: cy - yc * sc * Rpx, zc, sc };
       }
 
-      // Exact analytic ray-plane inverse from screen (sx, sy) to table plane z = 0
       function unprojTable(sx, sy) {
         const { sinB, cosB } = getTiltTrig();
-        const u = (sx - cx) / Rpx;
-        const v = -(sy - cy) / Rpx;
+        const u = (sx - cx) / Rpx, v = -(sy - cy) / Rpx;
         const denom = CAM_DIST * cosB - v * sinB;
         if (Math.abs(denom) < 0.05) return { x: u, y: v };
         const y = (v * CAM_DIST) / denom;
@@ -443,126 +614,70 @@
         return { x, y };
       }
 
-      // ==================== CURVED 3D PAPER PHYSICS ====================
-      // Builds a physically smooth arc-length-preserving 3D bend profile for distance d >= 0 from crease.
-      // At p=0: flat (d, 0). At p=1: crisp flat fold (-d, 0). In between: realistic arching paper curl!
       function buildBendProfile(maxD, p, steps = 20) {
         const profile = [{ s: 0, d: 0, z: 0, alpha: p * Math.PI }];
         if (maxD < 1e-5) return profile;
-
         const ds = maxD / steps;
         const sinP = Math.sin(p * Math.PI);
-        // Curl amount peaks mid-fold and smoothly vanishes to 0 at p=0 and p=1 so P lands EXACTLY on F!
         const curlSpan = 0.56 * sinP;
         const basePhi = p * Math.PI;
-
         let curD = 0, curZ = 0;
         for (let i = 1; i <= steps; i++) {
-          const frac = (i - 0.5) / steps; // 0..1 along strip from crease to outer edge
-          // Paper leaves crease gently, then curves smoothly over in an arch
-          // Integral of (frac - 0.5) over [0,1] is 0, so average angle ~ basePhi, giving natural S/C lift!
+          const frac = (i - 0.5) / steps;
           const localAlpha = Math.max(0.01, Math.min(Math.PI - 0.01, basePhi + curlSpan * (frac - 0.42)));
           curD += ds * Math.cos(localAlpha);
-          curZ += ds * Math.sin(localAlpha);
-          // Clamp slightly above table
-          if (curZ < 0.002) curZ = 0.002;
+          curZ = Math.max(0.002, curZ + ds * Math.sin(localAlpha));
           profile.push({ s: i * ds, d: curD, z: curZ, alpha: localAlpha });
         }
-
-        // At p very close to 1, ensure crisp flat landing so P meets F seamlessly
         if (p > 0.992) {
-          for (let i = 0; i <= steps; i++) {
-            const s = i * ds;
-            profile[i] = { s, d: -s, z: 0.006, alpha: Math.PI };
-          }
+          for (let i = 0; i <= steps; i++) profile[i] = { s: i * ds, d: -i * ds, z: 0.006, alpha: Math.PI };
         } else if (p < 0.004) {
-          for (let i = 0; i <= steps; i++) {
-            const s = i * ds;
-            profile[i] = { s, d: s, z: 0, alpha: 0 };
-          }
+          for (let i = 0; i <= steps; i++) profile[i] = { s: i * ds, d: i * ds, z: 0, alpha: 0 };
         }
         return profile;
       }
 
-      // Interpolate (d, z) on bend profile for any distance s >= 0
       function sampleBend(profile, s) {
         const last = profile[profile.length - 1];
         if (s <= 0) return { d: 0, z: 0, alpha: profile[0].alpha };
         if (s >= last.s) {
           const extra = s - last.s;
-          return {
-            d: last.d + extra * Math.cos(last.alpha),
-            z: Math.max(0.002, last.z + extra * Math.sin(last.alpha)),
-            alpha: last.alpha,
-          };
+          return { d: last.d + extra * Math.cos(last.alpha), z: Math.max(0.002, last.z + extra * Math.sin(last.alpha)), alpha: last.alpha };
         }
         const fIdx = (s / last.s) * (profile.length - 1);
-        const i0 = Math.floor(fIdx);
-        const i1 = Math.min(profile.length - 1, i0 + 1);
-        const t = fIdx - i0;
+        const i0 = Math.floor(fIdx), i1 = Math.min(profile.length - 1, i0 + 1), t = fIdx - i0;
         const a = profile[i0], b = profile[i1];
-        return {
-          d: a.d + t * (b.d - a.d),
-          z: a.z + t * (b.z - a.z),
-          alpha: a.alpha + t * (b.alpha - a.alpha),
-        };
+        return { d: a.d + t * (b.d - a.d), z: a.z + t * (b.z - a.z), alpha: a.alpha + t * (b.alpha - a.alpha) };
       }
 
       function mapPoint3D(pt, M, u, tVec, profile) {
         const rx = pt.x - M.x, ry = pt.y - M.y;
-        const s = rx * u.x + ry * u.y; // distance from crease
-        const along = rx * tVec.x + ry * tVec.y; // coordinate along crease
+        const s = rx * u.x + ry * u.y;
+        const along = rx * tVec.x + ry * tVec.y;
         if (s <= 0) return { x: pt.x, y: pt.y, z: 0 };
         const bend = sampleBend(profile, s);
-        return {
-          x: M.x + along * tVec.x + bend.d * u.x,
-          y: M.y + along * tVec.y + bend.d * u.y,
-          z: bend.z,
-        };
+        return { x: M.x + along * tVec.x + bend.d * u.x, y: M.y + along * tVec.y + bend.d * u.y, z: bend.z };
       }
 
-      // Compute lit paper strip RGBA using Blinn-Phong directional lighting
       function shadePaperStrip(alpha, uVec, isLight, isBackside) {
-        // 3D normal of strip tilted by angle alpha around crease tangent
-        // Tangents: along crease = (t.x, t.y, 0), across = (cos(a)*u.x, cos(a)*u.y, sin(a))
-        // Outward front normal: (-sin(a)*u.x, -sin(a)*u.y, cos(a))
-        let nx = -Math.sin(alpha) * uVec.x;
-        let ny = -Math.sin(alpha) * uVec.y;
-        let nz = Math.cos(alpha);
+        let nx = -Math.sin(alpha) * uVec.x, ny = -Math.sin(alpha) * uVec.y, nz = Math.cos(alpha);
         if (isBackside) { nx = -nx; ny = -ny; nz = -nz; }
-
         const nDotL = Math.max(0, nx * LIGHT.x + ny * LIGHT.y + nz * LIGHT.z);
-        // Halfway vector between LIGHT and view direction V ≈ (0, -sinB, cosB)
         const { sinB, cosB } = getTiltTrig();
         let hx = LIGHT.x, hy = LIGHT.y - sinB, hz = LIGHT.z + cosB;
         const hl = Math.hypot(hx, hy, hz) || 1;
         hx /= hl; hy /= hl; hz /= hl;
         const spec = Math.pow(Math.max(0, nx * hx + ny * hy + nz * hz), 16);
-
-        // Ambient + Diffuse + Specular sheen (tracing paper look!)
         const lum = 0.52 + 0.44 * nDotL + 0.24 * spec;
-
         if (isLight) {
-          // Front: warm cream tracing paper; Back: slightly cooler frosty ivory-blue so front/back clearly contrast
-          const br = isBackside ? 226 : 254;
-          const bg = isBackside ? 235 : 250;
-          const bb = isBackside ? 248 : 238;
-          const r = Math.min(255, Math.round(br * lum));
-          const g = Math.min(255, Math.round(bg * lum));
-          const b = Math.min(255, Math.round(bb * lum));
-          return `rgba(${r},${g},${b},0.84)`;
-        } else {
-          const br = isBackside ? 76 : 52;
-          const bg = isBackside ? 98 : 70;
-          const bb = isBackside ? 132 : 98;
-          const r = Math.min(220, Math.round(br * (0.7 + 0.7 * nDotL) + 45 * spec));
-          const g = Math.min(230, Math.round(bg * (0.7 + 0.7 * nDotL) + 52 * spec));
-          const b = Math.min(245, Math.round(bb * (0.7 + 0.7 * nDotL) + 64 * spec));
-          return `rgba(${r},${g},${b},0.86)`;
+          const br = isBackside ? 226 : 254, bg = isBackside ? 235 : 250, bb = isBackside ? 248 : 238;
+          return `rgba(${Math.min(255, Math.round(br * lum))},${Math.min(255, Math.round(bg * lum))},${Math.min(255, Math.round(bb * lum))},0.84)`;
         }
+        const br = isBackside ? 76 : 52, bg = isBackside ? 98 : 70, bb = isBackside ? 132 : 98;
+        return `rgba(${Math.min(220, Math.round(br * (0.7 + 0.7 * nDotL) + 45 * spec))},${Math.min(230, Math.round(bg * (0.7 + 0.7 * nDotL) + 52 * spec))},${Math.min(245, Math.round(bb * (0.7 + 0.7 * nDotL) + 64 * spec))},0.86)`;
       }
 
-      // ==================== GEOMETRY HELPERS ====================
+      // ==================== GEOMETRY ====================
       function generateEvenCreases(n) {
         const arr = [];
         if (n <= 0) return arr;
@@ -583,11 +698,11 @@
           light,
           deskTop: light ? '#e2e8f0' : '#090e1a',
           deskBot: light ? '#f8fafc' : '#131d33',
-          grid: light ? 'rgba(100,116,139,0.16)' : 'rgba(148,163,184,0.09)',
+          grid: light ? 'rgba(100,116,139,0.15)' : 'rgba(148,163,184,0.09)',
           paperFill: light ? 'rgba(255, 253, 245, 0.96)' : 'rgba(30, 41, 59, 0.92)',
           paperThickness: light ? '#cbd5e1' : '#334155',
           paperStroke: light ? '#475569' : '#94a3b8',
-          creaseLine: light ? 'rgba(37, 99, 235, 0.28)' : 'rgba(147, 197, 253, 0.30)',
+          creaseLine: light ? 'rgba(37, 99, 235, 0.30)' : 'rgba(147, 197, 253, 0.32)',
           activeCrease: light ? '#1d4ed8' : '#60a5fa',
           curveStroke: light ? '#e11d48' : '#fb7185',
           asymptote: light ? 'rgba(225, 29, 72, 0.35)' : 'rgba(251, 113, 133, 0.40)',
@@ -606,13 +721,11 @@
       function computeCreaseCircle(theta) {
         const px = Math.cos(theta), py = Math.sin(theta);
         const fx = state.fx, fy = state.fy;
-        const dx = px - fx, dy = py - fy;
-        const dist = Math.hypot(dx, dy);
+        const dx = px - fx, dy = py - fy, dist = Math.hypot(dx, dy);
         if (dist < 1e-4) return null;
         const ux = dx / dist, uy = dy / dist, tx = -uy, ty = ux;
         const mx = (px + fx) * 0.5, my = (py + fy) * 0.5;
-        const f2 = fx * fx + fy * fy;
-        const denom = 2 * (1 - (px * fx + py * fy));
+        const f2 = fx * fx + fy * fy, denom = 2 * (1 - (px * fx + py * fy));
         let Q = null;
         if (Math.abs(denom) > 1e-4) {
           const s = (1 - f2) / denom;
@@ -623,29 +736,17 @@
 
       function computeCreaseParabola(px) {
         const py = DIRECTRIX_Y, fx = state.pfx, fy = state.pfy;
-        const dx = px - fx, dy = py - fy;
-        const dist = Math.hypot(dx, dy);
+        const dx = px - fx, dy = py - fy, dist = Math.hypot(dx, dy);
         if (dist < 1e-4) return null;
         const ux = dx / dist, uy = dy / dist, tx = -uy, ty = ux;
         const mx = (px + fx) * 0.5, my = (py + fy) * 0.5;
         const pGap = fy - py;
-        let Q = null;
-        if (pGap > 1e-4) {
-          Q = { x: px, y: (py + fy) * 0.5 + ((px - fx) * (px - fx)) / (2 * pGap) };
-        }
+        const Q = pGap > 1e-4 ? { x: px, y: (py + fy) * 0.5 + ((px - fx) * (px - fx)) / (2 * pGap) } : null;
         return { P: { x: px, y: py }, F: { x: fx, y: fy }, M: { x: mx, y: my }, u: { x: ux, y: uy }, t: { x: tx, y: ty }, Q };
       }
 
       function computeCurrentCrease() {
         return state.mode === 'circle' ? computeCreaseCircle(state.thetaP) : computeCreaseParabola(state.px);
-      }
-
-      // Clip polygon against half-plane: (X - M).u >= threshold (keepAbove=true) or <= threshold (keepAbove=false)
-      function clipPolygonStrip(poly, M, u, minD, maxD) {
-        let cur = poly;
-        if (minD !== null) cur = clipOneHalf(cur, M, u, minD, true);
-        if (maxD !== null && cur.length >= 3) cur = clipOneHalf(cur, M, u, maxD, false);
-        return cur;
       }
 
       function clipOneHalf(poly, M, u, bound, keepGreater) {
@@ -666,6 +767,13 @@
           }
         }
         return out;
+      }
+
+      function clipPolygonStrip(poly, M, u, minD, maxD) {
+        let cur = poly;
+        if (minD !== null) cur = clipOneHalf(cur, M, u, minD, true);
+        if (maxD !== null && cur.length >= 3) cur = clipOneHalf(cur, M, u, maxD, false);
+        return cur;
       }
 
       const unitCirclePoly = Array.from({ length: 144 }, (_, i) => {
@@ -727,29 +835,21 @@
         ctx.moveTo(to.x, to.y);
         ctx.lineTo(to.x - size * Math.cos(ang - 0.42), to.y - size * Math.sin(ang - 0.42));
         ctx.lineTo(to.x - size * Math.cos(ang + 0.42), to.y - size * Math.sin(ang + 0.42));
-        ctx.closePath();
-        ctx.fill();
+        ctx.closePath(); ctx.fill();
       }
 
       function drawLightPulse(pts, phase, pal) {
         const lens = []; let total = 0;
-        for (let i = 0; i < pts.length - 1; i++) {
-          const l = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
-          lens.push(l); total += l;
-        }
+        for (let i = 0; i < pts.length - 1; i++) { const l = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y); lens.push(l); total += l; }
         if (total < 1) return;
         const target = (phase % 1) * total; let acc = 0;
         for (let i = 0; i < lens.length; i++) {
           if (acc + lens[i] >= target) {
             const u = lens[i] > 0 ? (target - acc) / lens[i] : 0;
-            const px = pts[i].x + u * (pts[i + 1].x - pts[i].x);
-            const py = pts[i].y + u * (pts[i + 1].y - pts[i].y);
-            ctx.save();
-            ctx.shadowColor = pal.rayMain; ctx.shadowBlur = 14;
-            ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2);
-            ctx.fillStyle = pal.rayPulse; ctx.fill();
-            ctx.restore();
-            break;
+            const px = pts[i].x + u * (pts[i + 1].x - pts[i].x), py = pts[i].y + u * (pts[i + 1].y - pts[i].y);
+            ctx.save(); ctx.shadowColor = pal.rayMain; ctx.shadowBlur = 14;
+            ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2); ctx.fillStyle = pal.rayPulse; ctx.fill();
+            ctx.restore(); break;
           }
           acc += lens[i];
         }
@@ -769,12 +869,9 @@
         ctx.restore();
       }
 
-      // ==================== 3D CURVED FLAP & CAST SHADOW RENDERER ====================
       function render3DFoldFlap(activeSheet, geom, pal, isHyperbola) {
         const flapPoly = clipOneHalf(activeSheet, geom.M, geom.u, 0, true);
         if (flapPoly.length < 3) return null;
-
-        // Compute max distance from crease across flap vertices
         let maxD = 0;
         for (const pt of flapPoly) {
           const d = (pt.x - geom.M.x) * geom.u.x + (pt.y - geom.M.y) * geom.u.y;
@@ -786,7 +883,7 @@
         const profile = buildBendProfile(maxD, state.foldProgress, STRIPS);
         const lift = Math.sin(state.foldProgress * Math.PI);
 
-        // 1. Physically Projected Cast Shadow on Table (z = 0)
+        // Cast Shadow on Table
         if (lift > 0.015) {
           const shadowPoly = flapPoly.map((pt) => {
             const p3 = mapPoint3D(pt, geom.M, geom.u, geom.t, profile);
@@ -796,115 +893,75 @@
           ctx.save();
           ctx.filter = `blur(${(2 + 8 * lift).toFixed(1)}px)`;
           ctx.globalAlpha = 0.25 + 0.55 * lift;
-          if (traceScreenPoly(shadowPoly)) {
-            ctx.fillStyle = pal.castShadow;
-            ctx.fill();
-          }
+          if (traceScreenPoly(shadowPoly)) { ctx.fillStyle = pal.castShadow; ctx.fill(); }
           ctx.restore();
         }
 
-        // 2. Build 3D Curved Strips & Sort Back-to-Front by Camera Depth (Painter's Algorithm)
-        const ds = maxD / STRIPS;
-        const stripMeshes = [];
+        // Curved 3D Strips sorted back-to-front
+        const ds = maxD / STRIPS, meshes = [];
+        const { sinB, cosB } = getTiltTrig();
         for (let i = 0; i < STRIPS; i++) {
-          const d0 = i * ds;
-          const d1 = (i + 1) * ds;
-          const strip2D = clipPolygonStrip(flapPoly, geom.M, geom.u, d0, d1);
+          const strip2D = clipPolygonStrip(flapPoly, geom.M, geom.u, i * ds, (i + 1) * ds);
           if (strip2D.length < 3) continue;
-
-          const pts3D = strip2D.map((pt) => mapPoint3D(pt, geom.M, geom.u, geom.t, profile));
-          const screenPts = pts3D.map((p3) => proj3D(p3.x, p3.y, p3.z));
-
+          const screenPts = strip2D.map((pt) => {
+            const p3 = mapPoint3D(pt, geom.M, geom.u, geom.t, profile);
+            return proj3D(p3.x, p3.y, p3.z);
+          });
           let avgZc = 0;
           for (const sp of screenPts) avgZc += sp.zc;
           avgZc /= screenPts.length;
-
           const midAlpha = profile[i + 1].alpha;
-          // Determine whether camera sees front face or back face using 3D normal dot view vector
-          const { sinB, cosB } = getTiltTrig();
-          const nx = -Math.sin(midAlpha) * geom.u.x;
-          const ny = -Math.sin(midAlpha) * geom.u.y;
-          const nz = Math.cos(midAlpha);
-          // View vector toward camera from origin ≈ (0, -sinB, cosB)
-          const viewDot = ny * (-sinB) + nz * cosB;
-          const isBackside = viewDot < 0;
-
-          const fill = shadePaperStrip(midAlpha, geom.u, pal.light, isBackside);
-          stripMeshes.push({ screenPts, avgZc, fill, idx: i });
+          const ny = -Math.sin(midAlpha) * geom.u.y, nz = Math.cos(midAlpha);
+          const isBackside = (ny * (-sinB) + nz * cosB) < 0;
+          meshes.push({ screenPts, avgZc, fill: shadePaperStrip(midAlpha, geom.u, pal.light, isBackside) });
         }
+        meshes.sort((a, b) => a.avgZc - b.avgZc);
 
-        // Sort ascending camera zc (farther first, closer on top!)
-        stripMeshes.sort((a, b) => a.avgZc - b.avgZc);
-
-        // Draw curved shaded strips
-        for (const m of stripMeshes) {
+        for (const m of meshes) {
           if (traceScreenPoly(m.screenPts)) {
-            ctx.fillStyle = m.fill;
-            ctx.fill();
-            // Micro stroke of same color eliminates hairline subpixel seams between adjacent strips
-            ctx.strokeStyle = m.fill;
-            ctx.lineWidth = 0.7;
-            ctx.stroke();
+            ctx.fillStyle = m.fill; ctx.fill();
+            ctx.strokeStyle = m.fill; ctx.lineWidth = 0.7; ctx.stroke();
           }
         }
 
-        // 3. Crisp 3D Outer Perimeter Rim of the Folded Flap
         const edge3D = flapPoly.map((pt) => {
           const p3 = mapPoint3D(pt, geom.M, geom.u, geom.t, profile);
           return proj3D(p3.x, p3.y, p3.z);
         });
-        if (traceScreenPoly(edge3D)) {
-          ctx.strokeStyle = pal.paperStroke;
-          ctx.lineWidth = 1.7;
-          ctx.stroke();
-        }
+        if (traceScreenPoly(edge3D)) { ctx.strokeStyle = pal.paperStroke; ctx.lineWidth = 1.7; ctx.stroke(); }
 
-        // If hyperbola mode, also draw the curved folded circle ink arc on the flap!
         if (isHyperbola) {
           const arcFlap = clipOneHalf(unitCirclePoly, geom.M, geom.u, 0, true);
           if (arcFlap.length >= 2) {
-            const arcScreen = arcFlap.map((pt) => {
+            const arcS = arcFlap.map((pt) => {
               const p3 = mapPoint3D(pt, geom.M, geom.u, geom.t, profile);
               return proj3D(p3.x, p3.y, p3.z + 0.002);
             });
-            ctx.save();
-            ctx.strokeStyle = pal.paperStroke;
-            ctx.lineWidth = 1.6;
-            ctx.beginPath();
-            ctx.moveTo(arcScreen[0].x, arcScreen[0].y);
-            for (let i = 1; i < arcScreen.length; i++) ctx.lineTo(arcScreen[i].x, arcScreen[i].y);
-            ctx.stroke();
-            ctx.restore();
+            ctx.save(); ctx.strokeStyle = pal.paperStroke; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.moveTo(arcS[0].x, arcS[0].y);
+            for (let i = 1; i < arcS.length; i++) ctx.lineTo(arcS[i].x, arcS[i].y);
+            ctx.stroke(); ctx.restore();
           }
         }
 
-        // 4. Subtle Crease Valley Ambient Occlusion along the hinge
         const hingeSeg = clipPolygonStrip(flapPoly, geom.M, geom.u, 0, Math.min(0.06, maxD));
         if (hingeSeg.length >= 3 && lift > 0.05) {
-          const hs = hingeSeg.map((pt) => {
-            const p3 = mapPoint3D(pt, geom.M, geom.u, geom.t, profile);
-            return proj3D(p3.x, p3.y, p3.z);
-          });
+          const hs = hingeSeg.map((pt) => { const p3 = mapPoint3D(pt, geom.M, geom.u, geom.t, profile); return proj3D(p3.x, p3.y, p3.z); });
           if (traceScreenPoly(hs)) {
             ctx.fillStyle = pal.light ? `rgba(15,23,42,${(0.08 * lift).toFixed(3)})` : `rgba(0,0,0,${(0.22 * lift).toFixed(3)})`;
             ctx.fill();
           }
         }
 
-        // Return 3D position of folded point P for marker rendering
         return mapPoint3D(geom.P, geom.M, geom.u, geom.t, profile);
       }
 
-      // ==================== OPTICS & ANALYTIC CONIC ====================
       function drawOptics(geom, pal) {
         if (!geom || !geom.Q) return;
-        const Q_s = proj3D(geom.Q.x, geom.Q.y, 0.003);
-        const F_s = proj3D(geom.F.x, geom.F.y, 0.003);
-
+        const Q_s = proj3D(geom.Q.x, geom.Q.y, 0.003), F_s = proj3D(geom.F.x, geom.F.y, 0.003);
         if (state.mode === 'circle') {
           const isHyperbola = Math.hypot(state.fx, state.fy) > 1.005;
           const O_s = proj3D(0, 0, 0.003);
-
           if (!isHyperbola) {
             if (state.showOpticsFan) {
               ctx.save(); ctx.strokeStyle = pal.rayFan; ctx.lineWidth = 1.6;
@@ -917,24 +974,19 @@
               }
               ctx.restore();
             }
-
             ctx.save(); ctx.strokeStyle = pal.rayMain; ctx.lineWidth = 3.2;
             ctx.beginPath(); ctx.moveTo(O_s.x, O_s.y); ctx.lineTo(Q_s.x, Q_s.y); ctx.lineTo(F_s.x, F_s.y); ctx.stroke();
             drawArrowHead(O_s, { x: (O_s.x + Q_s.x) * 0.5, y: (O_s.y + Q_s.y) * 0.5 }, pal.rayMain, 10);
             drawArrowHead(Q_s, { x: (Q_s.x + F_s.x) * 0.5, y: (Q_s.y + F_s.y) * 0.5 }, pal.rayMain, 10);
             ctx.restore();
-
             const tEndS = proj3D(geom.Q.x + geom.t.x * 0.4, geom.Q.y + geom.t.y * 0.4, 0.003);
             const tS = { x: tEndS.x - Q_s.x, y: tEndS.y - Q_s.y };
-            const vQO = { x: O_s.x - Q_s.x, y: O_s.y - Q_s.y };
-            const vQF = { x: F_s.x - Q_s.x, y: F_s.y - Q_s.y };
+            const vQO = { x: O_s.x - Q_s.x, y: O_s.y - Q_s.y }, vQF = { x: F_s.x - Q_s.x, y: F_s.y - Q_s.y };
             const t1 = (vQO.x * tS.x + vQO.y * tS.y) >= 0 ? tS : { x: -tS.x, y: -tS.y };
-            drawAngleSector(Q_s, vQO, t1, 28, pal);
-            drawAngleSector(Q_s, vQF, { x: -t1.x, y: -t1.y }, 28, pal);
+            drawAngleSector(Q_s, vQO, t1, 28, pal); drawAngleSector(Q_s, vQF, { x: -t1.x, y: -t1.y }, 28, pal);
             drawLightPulse([O_s, Q_s, F_s], state.opticsPhase, pal);
           } else {
-            const dFQ = { x: geom.Q.x - geom.F.x, y: geom.Q.y - geom.F.y };
-            const lenFQ = Math.hypot(dFQ.x, dFQ.y) || 1;
+            const dFQ = { x: geom.Q.x - geom.F.x, y: geom.Q.y - geom.F.y }, lenFQ = Math.hypot(dFQ.x, dFQ.y) || 1;
             const farS = proj3D(geom.Q.x + (dFQ.x / lenFQ) * 1.1, geom.Q.y + (dFQ.y / lenFQ) * 1.1, 0.003);
             ctx.save(); ctx.strokeStyle = pal.rayMain; ctx.lineWidth = 3;
             ctx.beginPath(); ctx.moveTo(O_s.x, O_s.y); ctx.lineTo(Q_s.x, Q_s.y); ctx.lineTo(farS.x, farS.y); ctx.stroke();
@@ -945,33 +997,26 @@
           }
         } else {
           if (state.showOpticsFan) {
-            const xs = [-1.1, -0.72, -0.36, 0.36, 0.72, 1.1];
-            ctx.save(); ctx.strokeStyle = pal.rayFan; ctx.lineWidth = 1.6;
-            xs.forEach((xv, i) => {
-              const g = computeCreaseParabola(xv);
-              if (!g || !g.Q) return;
-              const qS = proj3D(g.Q.x, g.Q.y, 0.003);
-              const upS = proj3D(g.Q.x, 1.55, 0.003);
+            [-1.1, -0.72, -0.36, 0.36, 0.72, 1.1].forEach((xv, i) => {
+              const g = computeCreaseParabola(xv); if (!g || !g.Q) return;
+              const qS = proj3D(g.Q.x, g.Q.y, 0.003), upS = proj3D(g.Q.x, 1.55, 0.003);
+              ctx.save(); ctx.strokeStyle = pal.rayFan; ctx.lineWidth = 1.6;
               ctx.beginPath(); ctx.moveTo(F_s.x, F_s.y); ctx.lineTo(qS.x, qS.y); ctx.lineTo(upS.x, upS.y); ctx.stroke();
+              ctx.restore();
               drawLightPulse([F_s, qS, upS], (state.opticsPhase + i * 0.14) % 1, pal);
             });
-            ctx.restore();
           }
-
           const upMain = proj3D(geom.Q.x, 1.55, 0.003);
           ctx.save(); ctx.strokeStyle = pal.rayMain; ctx.lineWidth = 3.2;
           ctx.beginPath(); ctx.moveTo(F_s.x, F_s.y); ctx.lineTo(Q_s.x, Q_s.y); ctx.lineTo(upMain.x, upMain.y); ctx.stroke();
           drawArrowHead(F_s, { x: (F_s.x + Q_s.x) * 0.5, y: (F_s.y + Q_s.y) * 0.5 }, pal.rayMain, 10);
           drawArrowHead(Q_s, { x: (Q_s.x + upMain.x) * 0.5, y: (Q_s.y + upMain.y) * 0.5 }, pal.rayMain, 10);
           ctx.restore();
-
           const tEndS = proj3D(geom.Q.x + geom.t.x * 0.4, geom.Q.y + geom.t.y * 0.4, 0.003);
           const tS = { x: tEndS.x - Q_s.x, y: tEndS.y - Q_s.y };
-          const vQF = { x: F_s.x - Q_s.x, y: F_s.y - Q_s.y };
-          const vUp = { x: upMain.x - Q_s.x, y: upMain.y - Q_s.y };
+          const vQF = { x: F_s.x - Q_s.x, y: F_s.y - Q_s.y }, vUp = { x: upMain.x - Q_s.x, y: upMain.y - Q_s.y };
           const tUp = (vUp.x * tS.x + vUp.y * tS.y) >= 0 ? tS : { x: -tS.x, y: -tS.y };
-          drawAngleSector(Q_s, vUp, tUp, 28, pal);
-          drawAngleSector(Q_s, vQF, { x: -tUp.x, y: -tUp.y }, 28, pal);
+          drawAngleSector(Q_s, vUp, tUp, 28, pal); drawAngleSector(Q_s, vQF, { x: -tUp.x, y: -tUp.y }, 28, pal);
           drawLightPulse([F_s, Q_s, upMain], state.opticsPhase, pal);
         }
       }
@@ -992,17 +1037,13 @@
           }
           ctx.restore(); return;
         }
-
-        const fLen = Math.hypot(state.fx, state.fy);
-        const midX = state.fx * 0.5, midY = state.fy * 0.5, rot = Math.atan2(state.fy, state.fx);
-        const a = 0.5, c = fLen * 0.5, cosR = Math.cos(rot), sinR = Math.sin(rot);
-
+        const fLen = Math.hypot(state.fx, state.fy), midX = state.fx * 0.5, midY = state.fy * 0.5;
+        const rot = Math.atan2(state.fy, state.fx), a = 0.5, c = fLen * 0.5, cosR = Math.cos(rot), sinR = Math.sin(rot);
         if (fLen < 0.995) {
           const b = Math.sqrt(Math.max(0, a * a - c * c));
           ctx.beginPath();
           for (let i = 0; i <= 120; i++) {
-            const th = (i / 120) * Math.PI * 2;
-            const lx = a * Math.cos(th), ly = b * Math.sin(th);
+            const th = (i / 120) * Math.PI * 2, lx = a * Math.cos(th), ly = b * Math.sin(th);
             const sp = proj3D(midX + lx * cosR - ly * sinR, midY + lx * sinR + ly * cosR, 0.002);
             i === 0 ? ctx.moveTo(sp.x, sp.y) : ctx.lineTo(sp.x, sp.y);
           }
@@ -1016,7 +1057,6 @@
             ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
           });
           ctx.restore();
-
           [-1, 1].forEach((branch) => {
             ctx.beginPath(); let started = false;
             for (let t = -2.2; t <= 2.2; t += 0.04) {
@@ -1030,26 +1070,90 @@
         ctx.restore();
       }
 
-      // ==================== UI UPDATES ====================
-      function updateModeUI() {
-        const isCircle = state.mode === 'circle';
-        btnModeCircle.classList.toggle('active', isCircle);
-        btnModeParabola.classList.toggle('active', !isCircle);
-        legO.classList.toggle('hidden', !isCircle);
-        if (isCircle) {
-          lblPosTitle.textContent = '圓周點 P 角度';
-          sliderPos.min = 0; sliderPos.max = 360;
-          lblStat1.textContent = 'QO（藍）'; lblStat2.textContent = 'QF（綠）'; lblStat3.textContent = 'QP（橘）';
-          mLbl1.textContent = '2a = '; mLbl2.textContent = '2c = '; mLbl3.textContent = '離心率 e = ';
-          scaleMeta.textContent = '大圓半徑 r = 10.00 cm';
-        } else {
-          lblPosTitle.textContent = '準線點 P 水平位置';
-          sliderPos.min = -145; sliderPos.max = 145;
-          lblStat1.textContent = '焦準距 2c'; lblStat2.textContent = 'QF（綠）'; lblStat3.textContent = 'Q 到準線 (QP)';
-          mLbl1.textContent = '焦距 c = '; mLbl2.textContent = '正焦弦 = '; mLbl3.textContent = '離心率 e = ';
-          scaleMeta.textContent = '基準直線 L（紙張底邊）';
-        }
-      }
+      // ==================== 6-STAGE PEDAGOGICAL CONFIG ====================
+      const STAGES = {
+        1: {
+          mode: 'parabola', isWhy: false, tilt: 32,
+          badge: '單元一：拋物線', phaseText: '✋ 純操作：怎麼摺',
+          hint: '【只做摺紙】把紙張底邊的藍點 P 往上摺，讓 P 剛好疊合到紅點 F，壓出摺痕後攤開！',
+          guideTitle: '✋ 拋物線：怎麼摺？（純操作）',
+          steps: [
+            '準備一張長方形描圖紙，把<strong>底部直邊</strong>當作基準線，在紙上點一個紅點 <strong>F</strong>。',
+            '在底邊隨意選一點 <strong>P</strong>，將紙張往上翻摺，讓 <strong>P 剛好疊到紅點 F 上</strong>。',
+            '把摺痕壓平後再攤開，接著沿底邊換不同的點 P，按「<strong>▶ 自動連續摺紙</strong>」重複摺 20 次以上，觀察空白邊界！'
+          ],
+          revealText: '摺出形狀了！揭曉「為什麼是拋物線？」 ➜',
+          creases: 1, showCreases: true, showProof: false, showCurve: false, showOptics: false, showQPrime: false,
+          foldOnce: true,
+        },
+        2: {
+          mode: 'parabola', isWhy: true, tilt: 20,
+          badge: '單元一：拋物線', phaseText: '💡 原理：為什麼',
+          hint: '【原因揭曉】每條摺痕都是 PF 的中垂線，因此交點 Q 到焦點 F 的距離永遠等於到準線 L 的距離！',
+          whyTitle: '💡 為什麼摺出來的是拋物線？',
+          whyHtml: `
+            <div>1. 把底邊點 <strong>P</strong> 疊合到 <strong>F</strong> 時，摺痕就是線段 PF 的<strong>中垂線</strong>。</div>
+            <div>2. 過 P 作垂直準線 L 的直線交摺痕於 <strong>Q</strong>，由中垂線性質得 <strong>QF ＝ QP</strong>。</div>
+            <div>3. 因為 Q 到<strong>焦點 F</strong> 與到<strong>準線 L</strong> 的距離永遠相等，這正是<strong>拋物線</strong>的定義！</div>
+          `,
+          nextUnitText: '學會拋物線了！進入單元二：怎麼摺出橢圓？ ➜',
+          creases: 25, showCreases: true, showProof: true, showCurve: true, showOptics: false, showQPrime: false,
+        },
+        3: {
+          mode: 'circle', fx: 0.65, fy: 0, deg: 42, isWhy: false, tilt: 32,
+          badge: '單元二：橢圓', phaseText: '✋ 純操作：怎麼摺',
+          hint: '【只做摺紙】在圓「裡面」點一個紅點 F，把圓周上的藍點 P 摺到 F 上壓出摺痕，繞圓周重複摺！',
+          guideTitle: '✋ 橢圓：怎麼摺？（純操作）',
+          steps: [
+            '準備一張圓形描圖紙（標出圓心 <strong>O</strong>），並在圓的<strong>內部</strong>任點一個紅點 <strong>F</strong>（不要和圓心重疊）。',
+            '在圓周上選一點 <strong>P</strong>，將紙翻摺使 <strong>P 剛好疊合到圓內的紅點 F</strong>。',
+            '壓實摺痕後攤開，按「<strong>▶ 自動連續摺紙</strong>」沿圓周繞一圈重複摺 24 次以上，看看中間圍出什麼圖形！'
+          ],
+          revealText: '摺出形狀了！揭曉「為什麼是橢圓？」 ➜',
+          creases: 1, showCreases: true, showProof: false, showCurve: false, showOptics: false, showQPrime: false,
+          foldOnce: true,
+        },
+        4: {
+          mode: 'circle', fx: 0.65, fy: 0, deg: 55, isWhy: true, tilt: 20,
+          badge: '單元二：橢圓', phaseText: '💡 原理：為什麼',
+          hint: '【原因揭曉】摺痕與半徑 OP 交於 Q，因中垂線 QP ＝ QF，故 QO ＋ QF ＝ QO ＋ QP ＝ r（恆為定值）！',
+          whyTitle: '💡 為什麼摺出來的是橢圓？',
+          whyHtml: `
+            <div>1. 把圓周點 <strong>P</strong> 疊合到 <strong>F</strong> 時，摺痕就是線段 PF 的<strong>中垂線</strong>。</div>
+            <div>2. 連出半徑 OP 與摺痕交於 <strong>Q</strong>，由中垂線性質得 <strong>QP ＝ QF</strong>。</div>
+            <div>3. 因此 <strong>QO ＋ QF ＝ QO ＋ QP ＝ OP ＝ r</strong>（半徑定值），到兩定點 O、F 距離和為定值，正是<strong>橢圓</strong>！</div>
+          `,
+          nextUnitText: '學會橢圓了！進入單元三：怎麼摺出雙曲線？ ➜',
+          creases: 28, showCreases: true, showProof: true, showCurve: true, showOptics: false, showQPrime: false,
+        },
+        5: {
+          mode: 'circle', fx: 1.45, fy: 0, deg: 38, isWhy: false, tilt: 30,
+          badge: '單元三：雙曲線', phaseText: '✋ 純操作：怎麼摺',
+          hint: '【只做摺紙】保留圓外紙張，把紅點 F 點在圓「外面」，再把圓周點 P 依序對摺到圓外紅點 F！',
+          guideTitle: '✋ 雙曲線：怎麼摺？（純操作）',
+          steps: [
+            '在整張長方形描圖紙上畫一個圓（<strong>不要剪掉圓外的紙張</strong>），並把紅點 <strong>F</strong> 點在圓的<strong>外面</strong>。',
+            '在圓周上選一點 <strong>P</strong>，翻摺整張紙讓 <strong>P 剛好疊合到圓外的紅點 F</strong>。',
+            '壓平摺痕後攤開，按「<strong>▶ 自動連續摺紙</strong>」繞圓周一圈重複摺 36 次，看看左右出現什麼對稱圖形！'
+          ],
+          revealText: '摺出兩支曲線了！揭曉「為什麼是雙曲線？」 ➜',
+          creases: 1, showCreases: true, showProof: false, showCurve: false, showOptics: false, showQPrime: false,
+          foldOnce: true,
+        },
+        6: {
+          mode: 'circle', fx: 1.45, fy: 0, deg: 40, isWhy: true, tilt: 20,
+          badge: '單元三：雙曲線', phaseText: '💡 原理：為什麼',
+          hint: '【原因揭曉】摺痕交直線 OP 延長線於 Q，因 QP ＝ QF，故 |QO − QF| ＝ |QO − QP| ＝ r（距離差為定值）！',
+          whyTitle: '💡 為什麼摺出來的是雙曲線？',
+          whyHtml: `
+            <div>1. 同樣把圓周點 <strong>P</strong> 疊合到圓外 <strong>F</strong>，摺痕仍是 PF 的<strong>中垂線</strong>。</div>
+            <div>2. 將半徑 OP 向外<strong>延長</strong>交摺痕於 <strong>Q</strong>，由中垂線性質得 <strong>QP ＝ QF</strong>。</div>
+            <div>3. 因此 <strong>|QO − QF| ＝ |QO − QP| ＝ OP ＝ r</strong>（距離<strong>差</strong>為定值），正是以 O、F 為焦點的<strong>雙曲線</strong>！</div>
+          `,
+          nextUnitText: '↺ 回到單元一：拋物線重新複習',
+          creases: 36, showCreases: true, showProof: true, showCurve: true, showOptics: false, showQPrime: false,
+        },
+      };
 
       function syncCamButtons() {
         sliderTilt.value = state.tiltDeg;
@@ -1059,6 +1163,25 @@
         });
       }
 
+      function updateModeUI() {
+        const isCircle = state.mode === 'circle';
+        legO.classList.toggle('hidden', !isCircle);
+        legQ.classList.toggle('hidden', !state.isWhyStage);
+        if (isCircle) {
+          lblPosTitle.textContent = '圓周點 P 位置角度';
+          sliderPos.min = 0; sliderPos.max = 360;
+          lblStat1.textContent = 'QO（藍）'; lblStat2.textContent = 'QF（綠）'; lblStat3.textContent = 'QP（橘）';
+          mLbl1.textContent = '2a = '; mLbl2.textContent = '2c = '; mLbl3.textContent = '離心率 e = ';
+          scaleMeta.textContent = '大圓半徑 r = 10.00 cm';
+        } else {
+          lblPosTitle.textContent = '底邊點 P 水平位置';
+          sliderPos.min = -145; sliderPos.max = 145;
+          lblStat1.textContent = '焦準距 2c'; lblStat2.textContent = 'QF（綠）'; lblStat3.textContent = 'Q 到準線 (QP)';
+          mLbl1.textContent = '焦距 c = '; mLbl2.textContent = '正焦弦 = '; mLbl3.textContent = '離心率 e = ';
+          scaleMeta.textContent = '基準直線 L（紙張底邊）';
+        }
+      }
+
       function updateReadouts(geom) {
         creaseCountBadge.textContent = `已摺 ${state.creases.length} 條`;
         lblCreases.textContent = `${state.creases.length} 條`;
@@ -1066,15 +1189,23 @@
         sliderFold.value = fp;
         lblFold.textContent = fp === 0 ? '0%（攤平）' : fp === 100 ? '100%（壓平摺痕）' : `${fp}%（3D 翻摺中）`;
 
+        if (state.mode === 'parabola') {
+          lblPos.textContent = `${(state.px * R_CM).toFixed(1)} cm`;
+          sliderPos.value = Math.round(state.px * 100);
+        } else {
+          const deg = Math.round(((state.thetaP * 180 / Math.PI) % 360 + 360) % 360);
+          lblPos.textContent = `${deg}°`;
+          sliderPos.value = deg;
+        }
+
+        if (!state.isWhyStage) return;
+
         wrapOpticsFan.classList.toggle('hidden', !state.showOptics);
         opticsBox.classList.toggle('hidden', !state.showOptics);
         qPrimeBox.classList.toggle('hidden', !state.showQPrime);
 
         if (state.mode === 'parabola') {
-          modeBadge.textContent = '拋物線模式';
-          conicFormulaTag.textContent = 'QF = d(Q, L)';
-          lblPos.textContent = `${(state.px * R_CM).toFixed(1)} cm`;
-          sliderPos.value = Math.round(state.px * 100);
+          conicFormulaTag.textContent = 'QF = QP';
           const pGapCm = (state.pfy - DIRECTRIX_Y) * R_CM;
           val2a.textContent = (pGapCm / 2).toFixed(2);
           val2c.textContent = (pGapCm * 2).toFixed(2);
@@ -1089,7 +1220,7 @@
               const vQF = { x: geom.F.x - geom.Q.x, y: geom.F.y - geom.Q.y };
               const cosA = Math.min(1, Math.abs((vQF.x * geom.t.x + vQF.y * geom.t.y) / (Math.hypot(vQF.x, vQF.y) || 1)));
               opticsAngleTag.textContent = `θ₁ = θ₂ = ${(Math.acos(cosA) * 180 / Math.PI).toFixed(1)}°`;
-              opticsDesc.textContent = '由焦點 F 發出的光線經拋物線反射後全部平行對稱軸射出（手電筒、車燈、碟型天線原理）！';
+              opticsDesc.textContent = '由焦點 F 射出的光線經拋物線反射後全部平行對稱軸射出（車燈、碟型天線原理）！';
             }
             if (state.showQPrime) {
               const qpx = geom.Q.x + geom.t.x * state.qPrimeOffset, qpy = geom.Q.y + geom.t.y * state.qPrimeOffset;
@@ -1101,13 +1232,8 @@
           return;
         }
 
-        const fLen = Math.hypot(state.fx, state.fy), isHyperbola = fLen > 1.005, isCircle = fLen < 0.02;
-        if (isCircle) { modeBadge.textContent = '同心圓特例 (F = O)'; conicFormulaTag.textContent = 'QO = QF = r/2'; }
-        else if (isHyperbola) { modeBadge.textContent = '延伸：雙曲線模式'; conicFormulaTag.textContent = '|QO − QF| = r'; }
-        else { modeBadge.textContent = '橢圓模式'; conicFormulaTag.textContent = 'QO + QF = r'; }
-
-        const deg = Math.round(((state.thetaP * 180 / Math.PI) % 360 + 360) % 360);
-        lblPos.textContent = `${deg}°`; sliderPos.value = deg;
+        const fLen = Math.hypot(state.fx, state.fy), isHyperbola = fLen > 1.005;
+        conicFormulaTag.textContent = isHyperbola ? '|QO − QF| = r' : 'QO + QF = r';
         val2a.textContent = R_CM.toFixed(2); val2c.textContent = (fLen * R_CM).toFixed(2); valEcc.textContent = fLen.toFixed(2);
 
         if (!geom || !geom.Q) {
@@ -1128,8 +1254,8 @@
           const cosA = Math.min(1, Math.abs((vQO.x * geom.t.x + vQO.y * geom.t.y) / (Math.hypot(vQO.x, vQO.y) || 1)));
           opticsAngleTag.textContent = `θ₁ = θ₂ = ${(Math.acos(cosA) * 180 / Math.PI).toFixed(1)}°`;
           opticsDesc.textContent = isHyperbola
-            ? '射向焦點 O 的光線經雙曲線反射後，沿另一焦點 F 的延長線發散（天文望遠鏡次鏡原理）。'
-            : '因摺痕平分外角 ∠PQF，由焦點 O 發出的每道光線經 Q 點反射後，入射角＝反射角，必定匯聚於焦點 F（回音廊、碎石機原理）！';
+            ? '射向焦點 O 的光線經雙曲線反射後，會沿另一焦點 F 的延長方向發散（天文望遠鏡次鏡原理）。'
+            : '由焦點 O 發出的每道光線經橢圓切線反射後，入射角＝反射角，必定匯聚於焦點 F（回音廊、碎石機原理）！';
         }
         if (state.showQPrime) {
           const qpx = geom.Q.x + geom.t.x * state.qPrimeOffset, qpy = geom.Q.y + geom.t.y * state.qPrimeOffset;
@@ -1142,7 +1268,7 @@
         }
       }
 
-      // ==================== MAIN RENDER LOOP ====================
+      // ==================== RENDER LOOP ====================
       function draw() {
         const pal = getPalette();
         const isParabola = state.mode === 'parabola';
@@ -1152,32 +1278,20 @@
         const maxExtent = isParabola ? 1.38 : (isHyperbola ? Math.max(1.55, fLen + 0.35) : 1.24);
         Rpx = Math.min(viewW, viewH) / (2 * maxExtent);
         cx = viewW * 0.5 - (isHyperbola ? state.fx * 0.16 * Rpx : 0);
-        // Shift slightly down when tilted so tall 3D folded flap has plenty of headroom!
         const tiltShift = (state.tiltDeg / 48) * 0.12 * Rpx;
         cy = viewH * 0.5 + tiltShift + (isParabola ? 0.10 * Rpx : 0);
 
         ctx.clearRect(0, 0, viewW, viewH);
 
-        // 1. 3D Desk Surface Gradient
+        // Desk Surface
         const grad = ctx.createLinearGradient(0, 0, 0, viewH);
-        grad.addColorStop(0, pal.deskTop);
-        grad.addColorStop(1, pal.deskBot);
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, viewW, viewH);
+        grad.addColorStop(0, pal.deskTop); grad.addColorStop(1, pal.deskBot);
+        ctx.fillStyle = grad; ctx.fillRect(0, 0, viewW, viewH);
 
-        // 2. 3D Perspective Desk Grid (z = 0)
-        ctx.save();
-        ctx.strokeStyle = pal.grid;
-        ctx.lineWidth = 1;
-        const gSpan = 3.0, gStep = 0.25;
-        for (let x = -gSpan; x <= gSpan + 1e-4; x += gStep) {
-          const a = proj3D(x, -gSpan, 0), b = proj3D(x, gSpan, 0);
-          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-        }
-        for (let y = -gSpan; y <= gSpan + 1e-4; y += gStep) {
-          const a = proj3D(-gSpan, y, 0), b = proj3D(gSpan, y, 0);
-          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-        }
+        // 3D Desk Grid
+        ctx.save(); ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
+        for (let x = -3; x <= 3.001; x += 0.25) { const a = proj3D(x, -3, 0), b = proj3D(x, 3, 0); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+        for (let y = -3; y <= 3.001; y += 0.25) { const a = proj3D(-3, y, 0), b = proj3D(3, y, 0); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
         ctx.restore();
 
         const geom = computeCurrentCrease();
@@ -1186,36 +1300,27 @@
         const activeSheet = isParabola ? paraSheet : (isHyperbola ? hyperSheet : unitCirclePoly);
         const basePoly = (geom && state.foldProgress > 0.001) ? clipOneHalf(activeSheet, geom.M, geom.u, 0, false) : activeSheet;
 
-        // 3. Soft Desk Drop Shadow under Paper Sheet + Subtle Paper Thickness Rim
-        ctx.save();
-        ctx.shadowColor = pal.deskShadow;
-        ctx.shadowBlur = 16;
-        ctx.shadowOffsetX = 4;
-        ctx.shadowOffsetY = 8;
-        drawTablePoly(basePoly, pal.paperThickness, null, 0, -0.012);
-        ctx.restore();
-
-        // Stationary paper top face
+        // Desk Drop Shadow + Paper Rim
+        ctx.save(); ctx.shadowColor = pal.deskShadow; ctx.shadowBlur = 16; ctx.shadowOffsetX = 4; ctx.shadowOffsetY = 8;
+        drawTablePoly(basePoly, pal.paperThickness, null, 0, -0.012); ctx.restore();
         drawTablePoly(basePoly, pal.paperFill, pal.paperStroke, isHyperbola ? 1.2 : 1.7, 0);
 
-        if (isHyperbola) {
-          drawTablePoly(unitCirclePoly, null, pal.paperStroke, 1.7, 0.001);
-        }
+        if (isHyperbola) drawTablePoly(unitCirclePoly, null, pal.paperStroke, 1.7, 0.001);
         if (isParabola) {
           const lA = proj3D(-1.62, DIRECTRIX_Y, 0.001), lB = proj3D(1.62, DIRECTRIX_Y, 0.001);
           ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.8;
           ctx.beginPath(); ctx.moveTo(lA.x, lA.y); ctx.lineTo(lB.x, lB.y); ctx.stroke();
-          drawLabel('準線 L（紙張底邊）', lA.x + 8, lA.y + 18, '#2563eb', pal, 0, 0);
+          drawLabel(state.isWhyStage ? '準線 L（紙張底邊）' : '紙張底邊（基準直線）', lA.x + 8, lA.y + 18, '#2563eb', pal, 0, 0);
         }
 
-        // 4. All Accumulated Creases on Stationary Paper (clipped cleanly in screen space!)
+        // Accumulated Creases
         if (state.showCreases && state.creases.length > 0 && basePoly.length >= 3) {
           ctx.save();
           if (!isHyperbola) {
             const clipSp = basePoly.map((p) => proj3D(p.x, p.y, 0));
             if (traceScreenPoly(clipSp)) ctx.clip();
           }
-          ctx.strokeStyle = pal.creaseLine; ctx.lineWidth = 1.35;
+          ctx.strokeStyle = pal.creaseLine; ctx.lineWidth = 1.4;
           for (let i = 0; i < state.creases.length; i++) {
             const g = isParabola ? computeCreaseParabola(state.creases[i]) : computeCreaseCircle(state.creases[i]);
             if (!g) continue;
@@ -1226,41 +1331,39 @@
           ctx.restore();
         }
 
-        // 5. Analytic Theoretical Curve
+        // Theoretical Curve (ONLY when enabled in Why stage)
         if (state.showCurve) drawAnalyticConic(pal);
 
-        // 6. Faint Ghost Outline of Unfolded Flap Position on Desk
+        // Faint Ghost Outline while Folding
         if (geom && state.foldProgress > 0.001) {
           const ghostPoly = clipOneHalf(activeSheet, geom.M, geom.u, 0, true);
-          ctx.save(); ctx.setLineDash([4, 4]);
-          drawTablePoly(ghostPoly, null, pal.pfDash, 1.15, 0);
-          ctx.restore();
+          ctx.save(); ctx.setLineDash([4, 4]); drawTablePoly(ghostPoly, null, pal.pfDash, 1.15, 0); ctx.restore();
         }
 
-        // 7. Active Crease, Proof Lines & Optical Rays on Table (drawn under the translucent 3D flap so you see them through tracing paper!)
         if (geom) {
           const F_s = proj3D(geom.F.x, geom.F.y, 0.002);
           const P_s = proj3D(geom.P.x, geom.P.y, 0.002);
           const M_s = proj3D(geom.M.x, geom.M.y, 0.002);
 
-          // Active Crease Hinge Line
+          // Active Crease Hinge Line (clip cleanly to paper during pure-folding for realism!)
+          ctx.save();
+          if (!state.isWhyStage && activeSheet.length >= 3) {
+            const clipSp = activeSheet.map((p) => proj3D(p.x, p.y, 0));
+            if (traceScreenPoly(clipSp)) ctx.clip();
+          }
           const ca = proj3D(geom.M.x - geom.t.x * 3.2, geom.M.y - geom.t.y * 3.2, 0.002);
           const cb = proj3D(geom.M.x + geom.t.x * 3.2, geom.M.y + geom.t.y * 3.2, 0.002);
-          ctx.save();
           ctx.strokeStyle = pal.activeCrease;
-          ctx.lineWidth = state.foldProgress > 0.9 ? 3.2 : 2.4;
-          if (state.foldProgress > 0.92) {
-            ctx.shadowColor = '#60a5fa';
-            ctx.shadowBlur = 10;
-          }
+          ctx.lineWidth = state.foldProgress > 0.9 ? 3.2 : 2.3;
+          if (state.foldProgress > 0.92) { ctx.shadowColor = '#60a5fa'; ctx.shadowBlur = 10; }
           ctx.beginPath(); ctx.moveTo(ca.x, ca.y); ctx.lineTo(cb.x, cb.y); ctx.stroke();
           ctx.restore();
 
+          // Proof Lines (ONLY in Why stages)
           if (state.showProof) {
             ctx.save(); ctx.strokeStyle = pal.pfDash; ctx.lineWidth = 1.5; ctx.setLineDash([5, 5]);
             ctx.beginPath(); ctx.moveTo(P_s.x, P_s.y); ctx.lineTo(F_s.x, F_s.y); ctx.stroke(); ctx.restore();
 
-            // 3D-projected right-angle symbol at M
             const sq = 0.065;
             const r1 = proj3D(geom.M.x + geom.u.x * sq, geom.M.y + geom.u.y * sq, 0.002);
             const r2 = proj3D(geom.M.x + (geom.u.x + geom.t.x) * sq, geom.M.y + (geom.u.y + geom.t.y) * sq, 0.002);
@@ -1312,7 +1415,7 @@
 
           if (state.showOptics) drawOptics(geom, pal);
 
-          // Base key points O, F, Q (drawn before translucent flap so F subtly shines through tracing paper!)
+          // Base Points
           if (!isParabola) {
             const O_s = proj3D(0, 0, 0.003);
             drawPoint(O_s.x, O_s.y, 6.5, '#64748b'); drawLabel('O', O_s.x, O_s.y, pal.textMain, pal, -24, 18);
@@ -1324,48 +1427,96 @@
             drawPoint(Q_s.x, Q_s.y, 7.5, pal.segQF); drawLabel('Q', Q_s.x, Q_s.y, pal.segQF, pal, 10, -8);
           }
 
-          // 8. TRUE 3D CURVED PAPER FLAP + SHADOWS ON TOP!
+          // 3D Curved Folding Flap
           let foldedP3D = null;
-          if (state.foldProgress > 0.001) {
-            foldedP3D = render3DFoldFlap(activeSheet, geom, pal, isHyperbola);
-          }
+          if (state.foldProgress > 0.001) foldedP3D = render3DFoldFlap(activeSheet, geom, pal, isHyperbola);
 
-          // 9. Point P (either on flat rim or riding on the 3D lifting tip of the paper!)
+          // Point P (Flat or 3D Floating Tip)
           if (state.foldProgress < 0.02) {
             drawPoint(P_s.x, P_s.y, 8.5, '#2563eb');
             drawLabel('P', P_s.x, P_s.y, '#2563eb', pal, 10, isParabola ? 18 : -10);
           } else if (foldedP3D) {
             const Pf_s = proj3D(foldedP3D.x, foldedP3D.y, foldedP3D.z);
-            // Draw faint vertical height drop line from 3D floating point P down to desk shadow!
             if (foldedP3D.z > 0.05) {
               const dropS = proj3D(foldedP3D.x, foldedP3D.y, 0);
-              ctx.save();
-              ctx.strokeStyle = 'rgba(37, 99, 235, 0.35)';
-              ctx.lineWidth = 1.2;
-              ctx.setLineDash([3, 3]);
-              ctx.beginPath(); ctx.moveTo(Pf_s.x, Pf_s.y); ctx.lineTo(dropS.x, dropS.y); ctx.stroke();
-              ctx.restore();
+              ctx.save(); ctx.strokeStyle = 'rgba(37,99,235,0.35)'; ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]);
+              ctx.beginPath(); ctx.moveTo(Pf_s.x, Pf_s.y); ctx.lineTo(dropS.x, dropS.y); ctx.stroke(); ctx.restore();
             }
-            const rScaled = Math.max(6.5, Math.min(11, 8 * Pf_s.sc));
-            drawPoint(Pf_s.x, Pf_s.y, rScaled, '#2563eb');
+            drawPoint(Pf_s.x, Pf_s.y, Math.max(6.5, Math.min(11, 8 * Pf_s.sc)), '#2563eb');
             if (state.foldProgress < 0.94) {
-              drawLabel('P (3D 翻摺中)', Pf_s.x, Pf_s.y, '#2563eb', pal, 11, -10);
+              drawLabel('把 P 摺向 F...', Pf_s.x, Pf_s.y, '#2563eb', pal, 11, -10);
             } else {
-              // Sparkling coincidence halo when P lands right on F!
-              ctx.save();
-              ctx.strokeStyle = '#ef4444';
-              ctx.lineWidth = 2.2;
-              ctx.beginPath(); ctx.arc(Pf_s.x, Pf_s.y, 13, 0, Math.PI * 2); ctx.stroke();
-              ctx.restore();
-              drawLabel('P 與 F 重合！', Pf_s.x, Pf_s.y, '#dc2626', pal, 14, -12);
+              ctx.save(); ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.2;
+              ctx.beginPath(); ctx.arc(Pf_s.x, Pf_s.y, 13, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+              drawLabel('P 與 F 重合！壓出摺痕', Pf_s.x, Pf_s.y, '#dc2626', pal, 14, -12);
             }
           }
         }
-
         updateReadouts(geom);
       }
 
-      // ==================== ANIMATIONS & EVENTS ====================
+      // ==================== APPLY STAGE ====================
+      function applyStage(num) {
+        stopAutoPlay(); stopFoldAnim();
+        const cfg = STAGES[num]; if (!cfg) return;
+        state.stage = num;
+        state.mode = cfg.mode;
+        state.isWhyStage = cfg.isWhy;
+        state.tiltDeg = cfg.tilt;
+        if (cfg.mode === 'circle') {
+          state.fx = cfg.fx; state.fy = cfg.fy; state.thetaP = cfg.deg * Math.PI / 180;
+        } else {
+          state.pfx = 0; state.pfy = -0.05; state.px = 0.68;
+        }
+        state.foldProgress = 0;
+        state.creases = cfg.creases === 1 ? [state.mode === 'circle' ? state.thetaP : state.px] : generateEvenCreases(cfg.creases);
+        sliderCreases.value = cfg.creases;
+
+        state.showCreases = cfg.showCreases; state.showProof = cfg.showProof;
+        state.showCurve = cfg.showCurve; state.showOptics = cfg.showOptics;
+        state.showQPrime = cfg.showQPrime;
+        chkCreases.checked = cfg.showCreases; chkProof.checked = cfg.showProof;
+        chkCurve.checked = cfg.showCurve; chkOptics.checked = cfg.showOptics;
+        chkQPrime.checked = cfg.showQPrime;
+
+        // Badges & Hint
+        modeBadge.textContent = cfg.badge;
+        phaseBadge.textContent = cfg.phaseText;
+        phaseBadge.className = 'badge-phase ' + (cfg.isWhy ? 'why' : 'fold');
+        stageHint.textContent = cfg.hint;
+
+        // Show EITHER Pure-Folding Guide Panel OR Why-Proof Panel
+        foldGuidePanel.classList.toggle('hidden', cfg.isWhy);
+        whyPanel.classList.toggle('hidden', !cfg.isWhy);
+        layersPanel.classList.toggle('hidden', !cfg.isWhy);
+        ellipseShapePresets.classList.toggle('hidden', !(cfg.isWhy && num === 4));
+
+        if (!cfg.isWhy) {
+          guideTitle.textContent = cfg.guideTitle;
+          guideStepsList.innerHTML = cfg.steps.map((s, idx) =>
+            `<li><span class="step-num">${idx + 1}</span><span>${s}</span></li>`
+          ).join('');
+          btnRevealWhy.textContent = cfg.revealText;
+        } else {
+          whyTitle.textContent = cfg.whyTitle;
+          whyStepsBox.innerHTML = cfg.whyHtml;
+          btnNextUnit.textContent = cfg.nextUnitText;
+        }
+
+        // Stepper highlights & prev/next buttons
+        document.querySelectorAll('.stage-btn').forEach((b) => {
+          const s = Number(b.dataset.stage);
+          b.classList.remove('active-fold', 'active-why');
+          if (s === num) b.classList.add(cfg.isWhy ? 'active-why' : 'active-fold');
+        });
+        btnPrevStage.disabled = num <= 1;
+        btnNextStage.disabled = num >= 6;
+
+        syncCamButtons(); updateModeUI(); syncOpticsLoop(); draw();
+        if (cfg.foldOnce) animateSingleFold(false);
+      }
+
+      // ==================== ANIMATIONS & INTERACTION ====================
       function syncOpticsLoop() {
         if (state.showOptics && !state.opticsRafId) {
           let last = performance.now();
@@ -1425,9 +1576,15 @@
         } else if (state.dragging === 'F') {
           if (state.mode === 'circle') {
             const r = Math.hypot(m.x, m.y);
-            if (r < 0.045) { state.fx = 0; state.fy = 0; }
-            else if (Math.abs(r - 1.0) < 0.04) { const tr = r < 1.0 ? 0.95 : 1.08; state.fx = (m.x / r) * tr; state.fy = (m.y / r) * tr; }
-            else { const cr = Math.min(r, 2.0); state.fx = (m.x / r) * cr; state.fy = (m.y / r) * cr; }
+            // Keep F inside circle on ellipse stages (3,4) and outside circle on hyperbola stages (5,6)
+            if (state.stage === 3 || state.stage === 4) {
+              if (r < 0.045) { state.fx = 0; state.fy = 0; }
+              else { const cr = Math.min(r, 0.93); state.fx = (m.x / r) * cr; state.fy = (m.y / r) * cr; }
+            } else {
+              const cr = Math.max(1.12, Math.min(r, 2.0));
+              const ang = Math.atan2(m.y, m.x);
+              state.fx = Math.cos(ang) * cr; state.fy = Math.sin(ang) * cr;
+            }
           } else {
             state.pfx = Math.max(-1.0, Math.min(1.0, m.x));
             state.pfy = Math.max(DIRECTRIX_Y + 0.18, Math.min(0.85, m.y));
@@ -1444,14 +1601,14 @@
       function stopFoldAnim() { if (state.foldAnimId) { cancelAnimationFrame(state.foldAnimId); state.foldAnimId = null; } }
       function animateSingleFold(addCreaseAtPeak = false) {
         stopFoldAnim();
-        const start = performance.now(), durFold = 820, durHold = 520, durUnfold = 650, total = durFold + durHold + durUnfold;
+        const start = performance.now(), durFold = 850, durHold = 560, durUnfold = 650, total = durFold + durHold + durUnfold;
         let added = false;
         function step(now) {
           const t = now - start;
           if (t < durFold) state.foldProgress = 0.5 - 0.5 * Math.cos((t / durFold) * Math.PI);
           else if (t < durFold + durHold) {
             state.foldProgress = 1;
-            if (addCreaseAtPeak && !added) { added = true; state.creases.push(state.mode === 'circle' ? state.thetaP : state.px); sliderCreases.value = Math.min(72, state.creases.length); }
+            if (addCreaseAtPeak && !added) { added = true; state.creases.push(state.mode === 'circle' ? state.thetaP : state.px); sliderCreases.value = Math.min(60, state.creases.length); }
           } else if (t < total) state.foldProgress = 0.5 + 0.5 * Math.cos(((t - durFold - durHold) / durUnfold) * Math.PI);
           else { state.foldProgress = 0; state.foldAnimId = null; draw(); return; }
           draw(); state.foldAnimId = requestAnimationFrame(step);
@@ -1467,8 +1624,8 @@
       function startAutoPlay() {
         stopFoldAnim(); state.autoPlaying = true; btnAutoPlay.textContent = '⏸ 暫停連續摺紙';
         state.showCreases = true; chkCreases.checked = true;
-        const target = state.mode === 'circle' ? 36 : 25;
-        if (state.creases.length >= target) state.creases = [];
+        const target = state.mode === 'circle' ? 32 : 23;
+        if (state.creases.length >= target || state.creases.length <= 1) state.creases = [];
         let idx = state.creases.length;
         function nextStep() {
           if (!state.autoPlaying) return;
@@ -1484,7 +1641,7 @@
             if (u < 1) state.foldAnimId = requestAnimationFrame(anim);
             else {
               state.foldProgress = 0; state.creases.push(state.mode === 'circle' ? state.thetaP : state.px);
-              sliderCreases.value = Math.min(72, state.creases.length); idx++; draw();
+              sliderCreases.value = Math.min(60, state.creases.length); idx++; draw();
               state.autoTimer = setTimeout(nextStep, 40);
             }
           }
@@ -1493,16 +1650,13 @@
         nextStep();
       }
 
-      function switchMode(newMode) {
-        if (state.mode === newMode) return;
-        stopAutoPlay(); stopFoldAnim();
-        state.mode = newMode; state.foldProgress = 0;
-        state.creases = generateEvenCreases(parseInt(sliderCreases.value, 10) || 24);
-        updateModeUI(); draw();
-      }
+      // Wire Controls
+      document.querySelectorAll('.stage-btn').forEach((b) => b.addEventListener('click', () => applyStage(Number(b.dataset.stage))));
+      btnPrevStage.addEventListener('click', () => { if (state.stage > 1) applyStage(state.stage - 1); });
+      btnNextStage.addEventListener('click', () => { if (state.stage < 6) applyStage(state.stage + 1); });
+      btnRevealWhy.addEventListener('click', () => { if (state.stage < 6) applyStage(state.stage + 1); });
+      btnNextUnit.addEventListener('click', () => applyStage(state.stage < 6 ? state.stage + 1 : 1));
 
-      btnModeCircle.addEventListener('click', () => switchMode('circle'));
-      btnModeParabola.addEventListener('click', () => switchMode('parabola'));
       btnAutoPlay.addEventListener('click', () => state.autoPlaying ? stopAutoPlay() : startAutoPlay());
       btnFoldOnce.addEventListener('click', () => { stopAutoPlay(); animateSingleFold(false); });
       btnAddCrease.addEventListener('click', () => { stopAutoPlay(); state.showCreases = true; chkCreases.checked = true; animateSingleFold(true); });
@@ -1513,13 +1667,7 @@
       sliderFold.addEventListener('input', () => { stopAutoPlay(); stopFoldAnim(); state.foldProgress = parseFloat(sliderFold.value) / 100; draw(); });
       sliderTilt.addEventListener('input', () => { state.tiltDeg = parseInt(sliderTilt.value, 10); syncCamButtons(); draw(); });
 
-      document.querySelectorAll('.cam-btn').forEach((b) => {
-        b.addEventListener('click', () => {
-          state.tiltDeg = Number(b.dataset.tilt);
-          syncCamButtons();
-          draw();
-        });
-      });
+      document.querySelectorAll('.cam-btn').forEach((b) => b.addEventListener('click', () => { state.tiltDeg = Number(b.dataset.tilt); syncCamButtons(); draw(); }));
 
       chkCreases.addEventListener('change', () => { state.showCreases = chkCreases.checked; draw(); });
       chkProof.addEventListener('change', () => { state.showProof = chkProof.checked; draw(); });
@@ -1527,6 +1675,18 @@
       chkOptics.addEventListener('change', () => { state.showOptics = chkOptics.checked; syncOpticsLoop(); draw(); });
       chkOpticsFan.addEventListener('change', () => { state.showOpticsFan = chkOpticsFan.checked; draw(); });
       chkQPrime.addEventListener('change', () => { state.showQPrime = chkQPrime.checked; draw(); });
+
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          stopAutoPlay(); stopFoldAnim(); state.foldProgress = 0;
+          const p = btn.dataset.preset;
+          if (p === 'standard') { state.fx = 0.65; state.fy = 0; }
+          else if (p === 'flat') { state.fx = 0.88; state.fy = 0; }
+          else if (p === 'round') { state.fx = 0.35; state.fy = 0; }
+          else if (p === 'circle') { state.fx = 0; state.fy = 0; }
+          draw();
+        });
+      });
 
       btnTheme.addEventListener('click', () => {
         const next = isLightTheme() ? 'dark' : 'light';
@@ -1539,58 +1699,7 @@
         else document.exitFullscreen?.().catch(() => {});
       });
 
-      document.querySelectorAll('.preset-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          stopAutoPlay(); stopFoldAnim(); state.foldProgress = 0;
-          const p = btn.dataset.preset;
-          if (p === 'parabola') {
-            state.mode = 'parabola'; state.pfx = 0; state.pfy = -0.05; state.px = 0.68;
-            state.creases = generateEvenCreases(25); sliderCreases.value = 25; updateModeUI(); draw(); return;
-          }
-          state.mode = 'circle';
-          if (p === 'standard') { state.fx = 0.65; state.fy = 0; }
-          else if (p === 'flat') { state.fx = 0.88; state.fy = 0; }
-          else if (p === 'circle') { state.fx = 0; state.fy = 0; }
-          else if (p === 'hyperbola') { state.fx = 1.45; state.fy = 0; state.thetaP = 42 * Math.PI / 180; }
-          state.creases = generateEvenCreases(parseInt(sliderCreases.value, 10) || 24);
-          updateModeUI(); draw();
-        });
-      });
-
-      const stageConfigs = {
-        1: { mode: 'circle', tilt: 34, hint: '階段 ① 體驗 3D 翻摺：觀察半透明描圖紙如何立體拱起並翻折，使點 P 精準疊合到焦點 F！', fx: 0.65, fy: 0, deg: 42, creases: 1, showCreases: true, showProof: false, showCurve: false, showOptics: false, showQPrime: false, foldOnce: true },
-        2: { mode: 'circle', tilt: 26, hint: '階段 ② 觀察包絡：點擊「自動連續摺紙」，看 36 次立體翻摺如何逐步圍出橢圓！', fx: 0.65, fy: 0, deg: 55, creases: 36, showCreases: true, showProof: false, showCurve: false, showOptics: false, showQPrime: false },
-        3: { mode: 'circle', tilt: 22, hint: '階段 ③ 幾何證明：因中垂線 QP = QF，故 QO + QF = QO + QP = r 恆為定值！', fx: 0.65, fy: 0, deg: 55, creases: 24, showCreases: true, showProof: true, showCurve: true, showOptics: false, showQPrime: false },
-        4: { mode: 'circle', tilt: 18, hint: '階段 ④ 橢圓光學反射：由焦點 O 發出的光線經 Q 點切線反射，入射角＝反射角，必匯聚至焦點 F！', fx: 0.65, fy: 0, deg: 52, creases: 18, showCreases: true, showProof: false, showCurve: true, showOptics: true, showQPrime: false },
-        5: { mode: 'circle', tilt: 16, hint: '階段 ⑤ 切線驗證：沿摺痕拖曳紫點 Q\'，用三角不等式證明摺痕與橢圓恰交於一點 Q！', fx: 0.65, fy: 0, deg: 62, creases: 24, showCreases: true, showProof: true, showCurve: true, showOptics: false, showQPrime: true },
-        6: { mode: 'circle', tilt: 24, hint: '階段 ⑥ 延伸雙曲線：焦點 F 移到圓外時，同樣 3D 摺法變成雙曲線，滿足 |QO − QF| = r！', fx: 1.45, fy: 0, deg: 40, creases: 40, showCreases: true, showProof: true, showCurve: true, showOptics: false, showQPrime: false },
-        7: { mode: 'parabola', tilt: 28, hint: '階段 ⑦ 對照拋物線：紙張底邊向上立體翻摺至焦點 F，圍出拋物線並呈現平行光束反射！', creases: 25, showCreases: true, showProof: true, showCurve: true, showOptics: true, showQPrime: false },
-      };
-
-      function applyStage(num) {
-        stopAutoPlay(); stopFoldAnim();
-        const cfg = stageConfigs[num]; if (!cfg) return;
-        state.mode = cfg.mode;
-        state.tiltDeg = cfg.tilt;
-        if (cfg.mode === 'circle') { state.fx = cfg.fx; state.fy = cfg.fy; state.thetaP = cfg.deg * Math.PI / 180; }
-        else { state.pfx = 0; state.pfy = -0.05; state.px = 0.68; }
-        state.foldProgress = 0;
-        state.creases = cfg.creases === 1 ? [state.mode === 'circle' ? state.thetaP : state.px] : generateEvenCreases(cfg.creases);
-        sliderCreases.value = cfg.creases;
-        state.showCreases = cfg.showCreases; state.showProof = cfg.showProof; state.showCurve = cfg.showCurve;
-        state.showOptics = cfg.showOptics; state.showQPrime = cfg.showQPrime;
-        chkCreases.checked = cfg.showCreases; chkProof.checked = cfg.showProof; chkCurve.checked = cfg.showCurve;
-        chkOptics.checked = cfg.showOptics; chkQPrime.checked = cfg.showQPrime;
-        stageHint.textContent = cfg.hint;
-
-        document.querySelectorAll('.stage-btn').forEach((b) => b.classList.toggle('active', Number(b.dataset.stage) === num));
-        syncCamButtons(); updateModeUI(); syncOpticsLoop(); draw();
-        if (cfg.foldOnce) animateSingleFold(false);
-      }
-
-      document.querySelectorAll('.stage-btn').forEach((b) => b.addEventListener('click', () => applyStage(Number(b.dataset.stage))));
-
-      // Start at Stage 1 so the user immediately sees the gorgeous 3D curved paper fold!
+      // Start at Stage 1: Parabola Pure Folding (How to fold first!)
       applyStage(1);
       handleResize();
     })();
