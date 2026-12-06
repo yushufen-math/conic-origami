@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>圓錐曲線摺紙互動教學網（拋物線・橢圓・雙曲線）</title>
+  <title>圓錐曲線摺紙互動教學網（拋物線・橢圓・雙曲線｜先學會摺紙・再理解證明）</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
-      background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 50%, #f1f5f9 100%);
+      background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 50%, #f0fdfa 100%);
       color: #0f172a;
       min-height: 100vh;
       display: flex;
@@ -16,156 +16,82 @@
       justify-content: center;
       padding: 24px 16px;
     }
-    .container {
-      max-width: 880px;
-      width: 100%;
-    }
-    .hero {
-      text-align: center;
-      margin-bottom: 28px;
-    }
+    .container { max-width: 900px; width: 100%; }
+    .hero { text-align: center; margin-bottom: 28px; }
     .pill {
-      display: inline-block;
-      padding: 4px 14px;
-      border-radius: 999px;
-      background: #dbeafe;
-      color: #1d4ed8;
-      font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 12px;
+      display: inline-block; padding: 4px 14px; border-radius: 999px;
+      background: #dbeafe; color: #1d4ed8; font-size: 13px; font-weight: 700; margin-bottom: 12px;
     }
-    h1 {
-      font-size: clamp(24px, 4vw, 34px);
-      font-weight: 900;
-      letter-spacing: -0.02em;
-      margin-bottom: 8px;
-    }
-    .lead {
-      font-size: 15px;
-      color: #475569;
-      max-width: 600px;
-      margin: 0 auto;
-      line-height: 1.6;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 18px;
-    }
+    h1 { font-size: clamp(24px, 4vw, 34px); font-weight: 900; letter-spacing: -0.02em; margin-bottom: 8px; }
+    .lead { font-size: 15px; color: #475569; max-width: 650px; margin: 0 auto; line-height: 1.65; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(295px, 1fr)); gap: 18px; }
     .card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 18px;
-      padding: 24px;
-      text-decoration: none;
-      color: inherit;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 16px;
+      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 24px;
+      text-decoration: none; color: inherit; display: flex; flex-direction: column;
+      justify-content: space-between; gap: 16px;
       box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
       transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
     }
-    .card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 16px 36px rgba(37, 99, 235, 0.14);
-      border-color: #93c5fd;
-    }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 16px 36px rgba(37, 99, 235, 0.14); border-color: #93c5fd; }
     .icon {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 24px;
-      margin-bottom: 12px;
+      width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center;
+      justify-content: center; font-size: 24px; margin-bottom: 12px;
     }
     .icon.blue { background: #eff6ff; color: #2563eb; }
     .icon.teal { background: #f0fdfa; color: #0f766e; }
-    .card h2 {
-      font-size: 20px;
-      font-weight: 800;
-      margin-bottom: 8px;
-    }
-    .card p {
-      font-size: 14px;
-      color: #475569;
-      line-height: 1.65;
-    }
-    .tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 12px;
-    }
-    .tag {
-      font-size: 12px;
-      font-weight: 600;
-      padding: 3px 9px;
-      border-radius: 6px;
-      background: #f1f5f9;
-      color: #334155;
-    }
+    .card h2 { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
+    .card p { font-size: 14px; color: #475569; line-height: 1.65; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .tag { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 6px; background: #f1f5f9; color: #334155; }
     .cta {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 700;
-      background: #2563eb;
-      color: #ffffff;
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 10px 16px; border-radius: 10px; font-size: 14px; font-weight: 700;
+      background: #2563eb; color: #ffffff;
     }
     .cta.teal { background: #0f766e; }
-    footer {
-      text-align: center;
-      margin-top: 26px;
-      font-size: 12.5px;
-      color: #64748b;
-    }
+    footer { text-align: center; margin-top: 26px; font-size: 12.5px; color: #64748b; }
   </style>
 </head>
 <body>
   <main class="container">
     <header class="hero">
-      <div class="pill">數學探究・摺紙幾何教學資源</div>
+      <div class="pill">數學探究與實作・摺紙幾何教學資源</div>
       <h1>圓錐曲線摺紙互動教學網</h1>
       <p class="lead">
-        透過「將點 P 對摺至焦點 F」的單一規則，一次探索<strong>拋物線</strong>、<strong>橢圓</strong>與<strong>雙曲線</strong>的幾何定義、切線包絡與光學反射性質。
+        先透過<strong>第一篇：純操作六步 3D 實體摺紙動畫</strong>直觀學會摺出<strong>拋物線 ➜ 橢圓 ➜ 雙曲線</strong>，再進入<strong>第二篇：四步幾何證明與光學反射</strong>深入揭曉中垂線包絡的奧祕！
       </p>
     </header>
 
     <section class="grid">
       <a class="card" href="./simulator.html">
         <div>
-          <div class="icon blue">📐</div>
-          <h2>互動動態教學模擬器</h2>
+          <div class="icon blue">🧊</div>
+          <h2>3D 摺紙動態互動學習器</h2>
           <p>
-            適用課堂白板投影與觸控大屏操作。可即時拖曳焦點 F 與基準點 P，示範 3D 紙張翻摺動畫、自動連續摺痕包絡、中垂線幾何證明與動態光學反射光束。
+            第一篇以真實 3D 自由旋轉曲面雙面色紙、一鏡到底動畫、翻摺箭頭與逼真摺紙音效帶學生純操作學會怎麼摺；第二篇提供拋物線、橢圓、雙曲線四步中垂線證明、對照翻摺與動態光學反射。
           </p>
           <div class="tags">
-            <span class="tag">橢圓／拋物線／雙曲線</span>
-            <span class="tag">3D 翻摺動畫</span>
-            <span class="tag">光學反射示範</span>
-            <span class="tag">亮暗色全螢幕</span>
+            <span class="tag">先動手摺・再講證明</span>
+            <span class="tag">自由旋轉 3D 曲面</span>
+            <span class="tag">離線摺紙音效</span>
+            <span class="tag">一鏡到底動畫</span>
           </div>
         </div>
-        <div class="cta">進入互動模擬器 ➜</div>
+        <div class="cta">進入 3D 互動學習器 ➜</div>
       </a>
 
       <a class="card" href="./worksheet.html">
         <div>
           <div class="icon teal">🖨️</div>
-          <h2>三合一學習單與實體底圖（A4）</h2>
+          <h2>三合一探究學習單與實體底圖</h2>
           <p>
-            完整 5 頁 A4 列印版：包含正反面三合一探究學習單，以及拋物線、橢圓（r = 7.5 cm）、雙曲線（r = 5.5 cm）三款 100% 實體比例描圖紙底圖與校準尺。
+            五頁 A4 精準原比例列印版：正面拋物線＋橢圓實作與證明，背面雙曲線、三大曲線總整理與進階挑戰，附拋物線、橢圓（r = 7.5 cm）與雙曲線（r = 5.5 cm）實體底圖及紅字教師解答版。
           </p>
           <div class="tags">
-            <span class="tag">學生空白／教師解答版</span>
-            <span class="tag">分頁獨立列印</span>
-            <span class="tag">100% mm 實體比例</span>
+            <span class="tag">A4 雙面學習單</span>
+            <span class="tag">學生版／紅字教師版</span>
+            <span class="tag">三款 mm 實體底圖</span>
+            <span class="tag">一鍵列印 PDF</span>
           </div>
         </div>
         <div class="cta teal">開啟學習單與底圖 ➜</div>
@@ -173,7 +99,7 @@
     </section>
 
     <footer>
-      拋物線（QF = d(Q, L)）｜橢圓（QO + QF = r）｜雙曲線（|QO − QF| = r）
+      拋物線（QF = QP）｜橢圓（QO + QF = r）｜雙曲線（|QO − QF| = r）｜課堂投影與離線列印完全可用
     </footer>
   </main>
 </body>
