@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>圓錐曲線摺紙動態互動學習器（先學會摺紙・再理解證明）</title>
+  <title>圓錐曲線摺紙動態互動學習器（先學會摺紙・再理解證明）</title><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../fold-180.png"><meta name="theme-color" content="#123e61"><script defer src="../app.js"></script>
   <style>
     :root[data-theme="light"] {
       --bg: #f1f5f9;
@@ -348,7 +348,25 @@
       background: var(--content); color: var(--fg); font-size: 16px; font-weight: 700;
     }
   </style>
-</head>
+<style>
+@media screen and (max-width: 850px) {
+ body {overflow-wrap:anywhere}
+ button, a.tbtn, .nav-btn, .ctrl-btn, .float-btn, .abtn, .tbtn,select {min-height:44px;touch-action:manipulation;white-space:normal;max-width:100%;box-sizing:border-box}
+ input[type=range]{min-height:36px;min-width:0;max-width:100%}
+ input[type=text],input[type=number],select{font-size:16px;min-width:0;max-width:100%}
+ .main-grid,.canvas-card,.card,.controls,.panel,.nav-btn,.float-btn{min-width:0}
+ .formula,.math-block,.equation,pre{max-width:100%;overflow-x:auto}
+ .toolbar{position:static;padding:10px;gap:8px}
+ .toolbar .tgroup{min-width:0;max-width:100%;flex-wrap:wrap;justify-content:center}
+ .toolbar .tselect{min-width:0;max-width:100%;font-size:16px}
+ .pages-wrap{align-items:flex-start;padding:10px 0 28px;overflow-x:auto}
+ .pages-wrap .sheet{flex:none;align-self:flex-start;margin-inline:auto;zoom:var(--paper-scale,1);overflow-wrap:normal}
+ .paper-tools{display:flex;justify-content:center;gap:8px;position:sticky;top:0;z-index:55;background:#eef2f7;padding:6px}
+ .paper-tools button{background:white;border:1px solid #94a3b8;border-radius:10px;color:#1e293b;font-weight:bold;padding:6px 16px}
+ .paper-tools [aria-pressed=true]{color:white;background:#1d4ed8}
+}
+@media print, screen and (min-width:851px){.paper-tools{display:none}}
+</style></head>
 <body>
   <div class="app">
     <!-- Header -->
@@ -374,7 +392,7 @@
         <a href="./worksheet.html" class="tool-btn">🖨️ 學習單</a>
         <button id="btnTheme" class="tool-btn">🌙 暗色投影</button>
         <a class="tool-btn" href="./index.html" style="text-decoration:none;">🏠 首頁</a>
-        <a class="tool-btn" href="https://yushufen-math.github.io/" onclick="if(location.protocol==='file:'){location.href='../數學摺紙教學總目錄/index.html';return false;}" style="text-decoration:none;">📚 總目錄</a>
+        <a class="tool-btn" href="../index.html" style="text-decoration:none;">📚 總目錄</a>
         <button id="btnFullscreen" class="tool-btn">⛶ 全螢幕</button>
       </div>
     </header>
@@ -683,6 +701,7 @@
     </div>
   </div>
 
+  <script src="../paper.js"></script>
   <script>
     (function () {
       const canvas = document.getElementById('canvas');
@@ -949,7 +968,7 @@
         qPrimeOffset: 0.42,
 
         layers: {
-          xray: true,
+          xray: chkXray.checked,
           foldArrows: true,
           curve: false,
           optics: false,
@@ -1114,7 +1133,7 @@
         hx /= hl; hy /= hl; hz /= hl;
         const spec = Math.pow(Math.max(0, nx * hx + ny * hy + nz * hz), 16);
         const lum = 0.56 + 0.40 * nDotL + 0.22 * spec;
-        const alphaVal = state.layers.xray ? (isBackside ? 0.80 : 0.88) : 0.98;
+        const alphaVal = state.layers.xray ? (paperView.opacity(isBackside)) : 1;
 
         if (!isDark) {
           // Two-tone origami paper: warm cream front (#fffdf5), clear sky-blue back (#bfdbfe)!
@@ -1479,7 +1498,7 @@
       function drawTablePoly(pts, fill, stroke, lw = 1.5, z = 0) {
         const sp = pts.map((p) => W2S(p.x, p.y, z));
         if (!traceScreenPoly(sp)) return;
-        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (fill) { ctx.fillStyle = fill; if(z===0) paintPaper(ctx,sp,pts,1); else ctx.fill(); }
         if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
       }
 
@@ -1629,13 +1648,14 @@
           const midAlpha = profile[i + 1].alpha;
           const nx = -Math.sin(midAlpha) * geom.u.x, ny = -Math.sin(midAlpha) * geom.u.y, nz = Math.cos(midAlpha);
           const isBack = (nx * vDir.x + ny * vDir.y + nz * vDir.z) < 0;
-          meshes.push({ sp, avgD, fill: shadeStrip(midAlpha, geom.u, pal.dark, isBack) });
+          meshes.push({ isBack, uv:strip2D, sp, avgD, fill: shadeStrip(midAlpha, geom.u, pal.dark, isBack) });
         }
         meshes.sort((a, b) => a.avgD - b.avgD);
 
         for (const m of meshes) {
           if (traceScreenPoly(m.sp)) {
             ctx.fillStyle = m.fill; ctx.fill();
+            paperGrain(ctx,m.sp,m.uv,.82*paperView.opacity(m.isBack));
             ctx.strokeStyle = m.fill; ctx.lineWidth = 0.7; ctx.stroke();
           }
         }
